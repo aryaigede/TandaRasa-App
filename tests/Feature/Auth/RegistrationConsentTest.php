@@ -48,6 +48,43 @@ test('pernyataan bukan diagnosis menyebut hasil sebagai indikasi awal', function
         ->toContain('bukan diagnosis');
 });
 
+test('form registrasi menampilkan ketiga checkbox persetujuan', function () {
+    $response = $this->get(route('register'))->assertOk();
+
+    foreach (RegistrationConsent::cases() as $consent) {
+        $response->assertSee('name="'.$consent->value.'"', escape: false)
+            ->assertSee($consent->label());
+    }
+});
+
+test('pesan error persetujuan tampil di form', function () {
+    $input = registrationInput();
+    unset($input['consent_not_diagnosis']);
+
+    $html = $this->from(route('register'))
+        ->followingRedirects()
+        ->post(route('register.store'), $input)
+        ->assertOk()
+        ->getContent();
+
+    // Tepat sekali: hanya checkbox yang tidak dicentang yang menampilkan pesan, tanpa duplikat.
+    expect(substr_count($html, 'Kamu perlu menyetujui pernyataan ini untuk melanjutkan.'))->toBe(1);
+});
+
+test('centang persetujuan tetap terjaga saat registrasi gagal karena field lain', function () {
+    $this->from(route('register'))
+        ->post(route('register.store'), registrationInput(['email' => 'bukan-email']))
+        ->assertSessionHasErrors('email');
+
+    $html = $this->get(route('register'))->getContent();
+
+    foreach (RegistrationConsent::cases() as $consent) {
+        preg_match('/<ui-checkbox[^>]*name="'.$consent->value.'"[^>]*>/', $html, $tag);
+
+        expect($tag[0] ?? '')->toMatch('/\schecked[\s>="]/');
+    }
+});
+
 test('registrasi dengan ketiga persetujuan menyimpan versi dan waktunya', function () {
     $this->post(route('register.store'), registrationInput())
         ->assertSessionHasNoErrors()

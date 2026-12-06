@@ -54,6 +54,26 @@
                 viewable
             />
 
+            <!-- Persetujuan (FR-03). Nama field dan teks diambil dari App\Enums\RegistrationConsent. -->
+            <flux:fieldset>
+                <flux:legend>Persetujuan</flux:legend>
+
+                <div class="flex flex-col gap-3">
+                    @foreach (\App\Enums\RegistrationConsent::cases() as $consent)
+                        <div>
+                            <flux:checkbox
+                                :name="$consent->value"
+                                :label="$consent->label()"
+                                :checked="old($consent->value)"
+                            />
+
+                            {{-- Error bawaan flux:checkbox tidak menerima :name dinamis, jadi ditampilkan sendiri. --}}
+                            <flux:error :name="$consent->value" />
+                        </div>
+                    @endforeach
+                </div>
+            </flux:fieldset>
+
             <div class="flex items-center justify-end">
                 <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">
                     {{ __('Create account') }}
