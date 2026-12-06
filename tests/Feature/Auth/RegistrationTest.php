@@ -18,6 +18,10 @@ test('new users can register', function () {
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
+        // FR-03: registrasi wajib menyertakan ketiga persetujuan (lihat RegistrationConsentTest).
+        'consent_data' => '1',
+        'consent_ai_processing' => '1',
+        'consent_not_diagnosis' => '1',
     ]);
 
     $response->assertSessionHasNoErrors()
