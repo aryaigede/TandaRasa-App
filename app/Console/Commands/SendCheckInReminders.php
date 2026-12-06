@@ -31,7 +31,7 @@ class SendCheckInReminders extends Command
             ->lazyById();
 
         foreach ($users as $user) {
-            $user->notify(new CheckInReminder($today));
+            $user->notify(new CheckInReminder($user->id, $today));
             $sent++;
         }
 

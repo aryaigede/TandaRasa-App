@@ -6,8 +6,12 @@ use App\Notifications\CheckInReminder;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\AbstractTransport;
 
 /*
  * Pengingat check-in lewat email (FR-22, PB11): dikirim sesuai reminder_time (Asia/Jakarta) dan
@@ -32,7 +36,11 @@ test('pengingat dikirim ke pengguna yang jamnya cocok dan belum check-in hari in
 
     $this->artisan('tandarasa:send-reminders')->assertSuccessful();
 
-    Notification::assertSentTo($user, CheckInReminder::class, fn (CheckInReminder $notification) => $notification->date === '2026-12-06');
+    Notification::assertSentTo(
+        $user,
+        CheckInReminder::class,
+        fn (CheckInReminder $notification) => $notification->userId === $user->id && $notification->date === '2026-12-06',
+    );
     Notification::assertCount(1);
 });
 
@@ -101,7 +109,7 @@ test('hanya pengguna yang memenuhi syarat yang menerima pengingat', function () 
 
 test('pengingat dikirim lewat antrean dan email', function () {
     $user = reminderUser();
-    $notification = new CheckInReminder('2026-12-06');
+    $notification = new CheckInReminder($user->id, '2026-12-06');
 
     expect($notification)->toBeInstanceOf(ShouldQueue::class)
         ->and($notification->via($user))->toBe(['mail']);
@@ -109,7 +117,7 @@ test('pengingat dikirim lewat antrean dan email', function () {
 
 test('pengingat batal bila pengguna keburu check-in atau mematikan pengingat sebelum email terkirim', function () {
     $user = reminderUser();
-    $notification = new CheckInReminder('2026-12-06');
+    $notification = new CheckInReminder($user->id, '2026-12-06');
 
     expect($notification->shouldSend($user, 'mail'))->toBeTrue();
 
@@ -125,7 +133,7 @@ test('email pengingat berbahasa Indonesia, suportif, dan tanpa isi jurnal', func
     $user = reminderUser();
     Entry::factory()->for($user)->withJournal('Rahasia: aku capek sekali minggu ini.')->create(['entry_date' => '2026-12-05']);
 
-    $user->notify(new CheckInReminder('2026-12-06'));
+    $user->notify(new CheckInReminder($user->id, '2026-12-06'));
 
     /** @var ArrayTransport $transport */
     $transport = Mail::mailer('array')->getSymfonyTransport();
@@ -148,6 +156,37 @@ test('email pengingat berbahasa Indonesia, suportif, dan tanpa isi jurnal', func
         ->and($text)->not->toContain('All rights reserved')
         ->and($text)->not->toContain('Rahasia')
         ->and($text)->not->toMatch('/\b(diagnosis|depresi|gangguan|penyakit|klinis|obat|dosis)\b/iu');
+});
+
+test('kegagalan kirim email pengingat dicatat di log tanpa alamat email', function () {
+    $user = reminderUser();
+
+    // Transport yang selalu gagal, dengan pesan error memuat alamat penerima seperti penolakan SMTP asli.
+    Mail::extend('gagal', fn () => new class extends AbstractTransport
+    {
+        protected function doSend(SentMessage $message): void
+        {
+            $recipient = $message->getEnvelope()->getRecipients()[0]->getAddress();
+
+            throw new TransportException("550 Mailbox {$recipient} tidak tersedia.");
+        }
+
+        public function __toString(): string
+        {
+            return 'gagal';
+        }
+    });
+    config(['mail.mailers.gagal' => ['transport' => 'gagal'], 'mail.default' => 'gagal']);
+    Log::spy();
+
+    // Antrean sync menjalankan alur gagal yang sama dengan worker: job ditandai gagal, lalu failed() dipanggil.
+    expect(fn () => $user->notify(new CheckInReminder($user->id, '2026-12-06')))->toThrow(TransportException::class);
+
+    Log::shouldHaveReceived('warning')->once()->with('Pengingat check-in gagal dikirim.', [
+        'user_id' => $user->id,
+        'date' => '2026-12-06',
+        'error' => TransportException::class,
+    ]);
 });
 
 test('perintah pengingat dijadwalkan tiap menit tanpa tumpang tindih', function () {
