@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
@@ -40,6 +41,27 @@ class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    /**
+     * Hapus akun beserta datanya (FR-05, docs/api-mapping.md bagian 3.9). Entri, hasil analisis, dan
+     * passkey ikut terhapus lewat cascadeOnDelete. Sesi login dan token reset sandi tidak memakai
+     * foreign key, jadi dihapus di sini, termasuk sesi di perangkat lain.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user): void {
+            $sessionConnection = config('session.connection');
+
+            DB::connection(is_string($sessionConnection) ? $sessionConnection : null)
+                ->table(config()->string('session.table'))
+                ->where('user_id', $user->id)
+                ->delete();
+
+            DB::table(config()->string('auth.passwords.users.table'))
+                ->where('email', $user->email)
+                ->delete();
+        });
+    }
 
     /**
      * Get the attributes that should be cast.
