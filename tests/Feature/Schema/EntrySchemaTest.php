@@ -7,6 +7,7 @@ use App\Enums\Tier;
 use App\Models\AnalysisResult;
 use App\Models\Entry;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -36,6 +37,24 @@ test('pengguna berbeda boleh punya entri di tanggal yang sama', function () {
 
     expect(Entry::count())->toBe(2);
 });
+
+test('database menolak skor mood di luar rentang 1 sampai 5 saat membuat entri', function (int $moodScore) {
+    $user = User::factory()->create();
+
+    DB::table('entries')->insert([
+        'user_id' => $user->id,
+        'entry_date' => '2026-11-27',
+        'mood_score' => $moodScore,
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+})->with([0, 6])->throws(QueryException::class);
+
+test('database menolak skor mood di luar rentang 1 sampai 5 saat mengubah entri', function (int $moodScore) {
+    $entry = Entry::factory()->create(['mood_score' => 3]);
+
+    DB::table('entries')->where('id', $entry->id)->update(['mood_score' => $moodScore]);
+})->with([0, 6])->throws(QueryException::class);
 
 test('tanggal entri disimpan sebagai tanggal kalender', function () {
     $entry = Entry::factory()->create(['entry_date' => '2026-11-27']);
