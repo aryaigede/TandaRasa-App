@@ -6,6 +6,7 @@ use App\Notifications\CheckInReminder;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -187,6 +188,26 @@ test('kegagalan kirim email pengingat dicatat di log tanpa alamat email', functi
         'date' => '2026-12-06',
         'error' => TransportException::class,
     ]);
+});
+
+test('pengingat yang masih antre untuk akun yang sudah dihapus dibuang tanpa dicatat gagal', function () {
+    // Penerima notifikasi diantrekan sebagai koleksi, jadi akun yang sudah dihapus cukup tersaring.
+    // Jangan simpan model User di properti CheckInReminder: job seperti itu gagal ke failed_jobs.
+    config(['queue.default' => 'database']);
+    $user = reminderUser();
+
+    $user->notify(new CheckInReminder($user->id, '2026-12-06'));
+    expect(DB::table('jobs')->count())->toBe(1);
+
+    $user->delete();
+    $this->artisan('queue:work', ['connection' => 'database', '--once' => true])->assertSuccessful();
+
+    /** @var ArrayTransport $transport */
+    $transport = Mail::mailer('array')->getSymfonyTransport();
+
+    expect(DB::table('jobs')->count())->toBe(0)
+        ->and(DB::table('failed_jobs')->count())->toBe(0)
+        ->and($transport->messages())->toHaveCount(0);
 });
 
 test('perintah pengingat dijadwalkan tiap menit tanpa tumpang tindih', function () {
