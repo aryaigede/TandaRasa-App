@@ -71,24 +71,24 @@ test('kontak yang belum diverifikasi diberi label dan nomornya tidak bisa ditele
         ->assertDontSeeHtml('tel:');
 });
 
-test('kontak konseling tampil lebih dulu, kontak darurat di bagian bantuan segera', function () {
+test('bagian bantuan segera tampil paling atas, kontak konseling sesudahnya', function () {
     SupportContact::factory()->create([
-        'type' => SupportContactType::Emergency,
-        'name' => 'Layanan darurat contoh',
+        'name' => 'Konseling kampus contoh',
         'sort_order' => 1,
     ]);
     SupportContact::factory()->create([
-        'name' => 'Konseling kampus contoh',
+        'type' => SupportContactType::Emergency,
+        'name' => 'Layanan darurat contoh',
         'sort_order' => 2,
     ]);
 
     $page = supportPage();
 
     $page->assertSeeTextInOrder([
-        'Layanan konseling kampus',
-        'Konseling kampus contoh',
         'Butuh bantuan segera?',
         'Layanan darurat contoh',
+        'Layanan konseling kampus',
+        'Konseling kampus contoh',
     ]);
 });
 
@@ -96,9 +96,9 @@ test('tabel kosong menampilkan keterangan bahwa kontak sedang disiapkan', functi
     $page = supportPage();
 
     $page->assertSeeTextInOrder([
-        'Layanan konseling kampus',
-        'Kontak layanan sedang disiapkan tim.',
         'Butuh bantuan segera?',
+        'Kontak layanan sedang disiapkan tim.',
+        'Layanan konseling kampus',
         'Kontak layanan sedang disiapkan tim.',
     ])->assertDontSeeHtml('tel:');
 });
