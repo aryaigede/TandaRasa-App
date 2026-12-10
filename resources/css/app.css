@@ -53,12 +53,6 @@
     --color-tier-merah: #b33c36; /* Figma #c8504a */
     --color-tier-merah-soft: #fbe0dc;
 
-    --color-mood-1: #8e9be6;
-    --color-mood-2: #b4a1ef;
-    --color-mood-3: #ddb8d8;
-    --color-mood-4: #f5ae7a;
-    --color-mood-5: #fbcb6e;
-
     --radius-item: 14px;
     --radius-button: 20px;
     --radius-card: 28px;
@@ -84,6 +78,18 @@
     --color-accent: var(--color-warm-500);
     --color-accent-content: var(--color-brand-700);
     --color-accent-foreground: var(--color-ink);
+}
+
+/*
+ * Warna skor mood 1–5. "static" supaya variabelnya selalu ada di CSS hasil build, karena grafik
+ * mood (resources/js/mood-chart.js) membacanya lewat getComputedStyle, bukan lewat kelas.
+ */
+@theme static {
+    --color-mood-1: #8e9be6;
+    --color-mood-2: #b4a1ef;
+    --color-mood-3: #ddb8d8;
+    --color-mood-4: #f5ae7a;
+    --color-mood-5: #fbcb6e;
 }
 
 /* Gradasi tombol utama; dipasang bersama variant="primary" supaya warna dasarnya tetap accent. */
@@ -136,6 +142,11 @@
     h3,
     [data-flux-heading] {
         font-family: var(--font-display);
+    }
+
+    /* Elemen Alpine yang baru boleh tampil setelah Alpine aktif. */
+    [x-cloak] {
+        display: none !important;
     }
 }
 
