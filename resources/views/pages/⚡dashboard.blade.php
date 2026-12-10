@@ -204,7 +204,7 @@ new #[Title('Beranda')] class extends Component {
                             <p class="text-sm leading-5.5 text-ink">{{ $latest->reason }}</p>
                         @endif
 
-                        @if ($latest->showSupport && Route::has('support'))
+                        @if ($latest->showSupport)
                             <a href="{{ route('support') }}" wire:navigate class="flex min-h-12 items-center gap-2.5 rounded-2xl bg-tier-merah-soft px-4 text-sm font-bold text-tier-merah hover:underline">
                                 <flux:icon.heart variant="mini" class="size-5 shrink-0" />
                                 Buka Pusat Dukungan

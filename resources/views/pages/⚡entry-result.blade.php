@@ -256,9 +256,7 @@ new #[Title('Hasil entri')] class extends Component {
                     <p class="rounded-button bg-white p-4.5 text-sm leading-5 text-ink-muted">Kontak layanan sedang disiapkan tim.</p>
                 @endforelse
 
-                @if (Route::has('support'))
-                    <x-action-button :href="route('support')" wire:navigate>Buka Pusat Dukungan</x-action-button>
-                @endif
+                <x-action-button :href="route('support')" wire:navigate>Buka Pusat Dukungan</x-action-button>
             </section>
         @endif
 
