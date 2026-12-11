@@ -16,8 +16,8 @@ return [
     // Nama penyedia di config ai.providers (gemini, groq, openai, anthropic, ollama, ...).
     'provider' => env('AI_PROVIDER', 'gemini'),
 
-    // Kosong berarti model bawaan penyedia dari laravel/ai.
-    'model' => env('AI_MODEL'),
+    // Kosong (mis. `AI_MODEL=` di .env.example) berarti model bawaan penyedia dari laravel/ai.
+    'model' => env('AI_MODEL') ?: null,
 
     // Batas total panggilan AI per isi entri, termasuk percobaan ulang terjadwal, supaya entri yang
     // terus gagal tidak menghabiskan kuota penyedia. Satu putaran job = 3 percobaan.

@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Queue;
 
 beforeEach(function () {
     $this->travelTo(now('Asia/Jakarta')->setDate(2026, 12, 11)->setTime(10, 0));
+
+    // Nilai bawaan, supaya tes tidak terpengaruh AI_MAX_ATTEMPTS di .env.
+    config(['analysis.max_attempts' => 12]);
 });
 
 /**

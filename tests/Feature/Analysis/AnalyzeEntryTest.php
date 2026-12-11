@@ -435,25 +435,58 @@ test('job untuk akun yang sudah dihapus dibuang tanpa dicatat gagal', function (
         ->and(DB::table('failed_jobs')->count())->toBe(0);
 });
 
-test('penyedia, model, dan batas percobaan AI dibaca dari env', function () {
-    $_ENV['AI_PROVIDER'] = $_SERVER['AI_PROVIDER'] = 'groq';
-    $_ENV['AI_MODEL'] = $_SERVER['AI_MODEL'] = 'model-lain';
-    $_ENV['AI_MAX_ATTEMPTS'] = $_SERVER['AI_MAX_ATTEMPTS'] = '6';
+/**
+ * Membaca config/analysis.php dengan variabel env tertentu (null = tidak diisi), lalu mengembalikan env
+ * semula. Ketiga sumber env Laravel ($_SERVER, $_ENV, getenv) diatur, jadi hasilnya tidak bergantung
+ * pada isi .env di laptop atau CI.
+ *
+ * @param  array<string, string|null>  $vars
+ * @return array<string, mixed>
+ */
+function analysisConfigWithEnv(array $vars): array
+{
+    $saved = [];
 
-    try {
-        $config = require config_path('analysis.php');
-    } finally {
-        unset(
-            $_ENV['AI_PROVIDER'], $_SERVER['AI_PROVIDER'], $_ENV['AI_MODEL'], $_SERVER['AI_MODEL'],
-            $_ENV['AI_MAX_ATTEMPTS'], $_SERVER['AI_MAX_ATTEMPTS'],
-        );
+    foreach ($vars as $name => $value) {
+        $saved[$name] = [$_SERVER[$name] ?? null, $_ENV[$name] ?? null, getenv($name)];
+        setAnalysisEnv($name, $value, $value, $value === null ? false : $value);
     }
 
-    expect($config)->toBe(['provider' => 'groq', 'model' => 'model-lain', 'max_attempts' => 6]);
+    try {
+        return require config_path('analysis.php');
+    } finally {
+        foreach ($saved as $name => [$server, $env, $process]) {
+            setAnalysisEnv($name, $server, $env, $process);
+        }
+    }
+}
 
-    $defaults = require config_path('analysis.php');
+function setAnalysisEnv(string $name, mixed $server, mixed $env, string|false $process): void
+{
+    if ($server === null) {
+        unset($_SERVER[$name]);
+    } else {
+        $_SERVER[$name] = $server;
+    }
 
-    expect($defaults)->toBe(['provider' => 'gemini', 'model' => null, 'max_attempts' => 12]);
+    if ($env === null) {
+        unset($_ENV[$name]);
+    } else {
+        $_ENV[$name] = $env;
+    }
+
+    putenv($process === false ? $name : "{$name}={$process}");
+}
+
+test('penyedia, model, dan batas percobaan AI dibaca dari env', function () {
+    expect(analysisConfigWithEnv(['AI_PROVIDER' => 'groq', 'AI_MODEL' => 'model-lain', 'AI_MAX_ATTEMPTS' => '6']))
+        ->toBe(['provider' => 'groq', 'model' => 'model-lain', 'max_attempts' => 6])
+        ->and(analysisConfigWithEnv(['AI_PROVIDER' => null, 'AI_MODEL' => null, 'AI_MAX_ATTEMPTS' => null]))
+        ->toBe(['provider' => 'gemini', 'model' => null, 'max_attempts' => 12]);
+});
+
+test('AI_MODEL kosong seperti di .env.example berarti model bawaan penyedia', function () {
+    expect(analysisConfigWithEnv(['AI_MODEL' => ''])['model'])->toBeNull();
 });
 
 test('model kosong memakai model bawaan penyedia', function () {
