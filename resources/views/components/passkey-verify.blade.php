@@ -1,10 +1,12 @@
 @props([
     'optionsRoute' => 'passkey.login-options',
     'submitRoute' => 'passkey.login',
-    'label' => __('Sign in with a passkey'),
-    'loadingLabel' => __('Authenticating...'),
-    'separator' => __('Or continue with email'),
+    'label' => 'Masuk dengan passkey',
+    'loadingLabel' => 'Memeriksa passkey…',
+    'separator' => 'atau masuk dengan email',
 ])
+
+{{-- Tombol passkey; hanya tampil bila browser mendukungnya. --}}
 
 @assets
 @vite('resources/js/passkeys.js')
@@ -47,26 +49,25 @@
     <template x-if="supported">
         <div>
             <div class="grid gap-2">
-                <flux:button
-                    variant="outline"
+                <x-action-button
+                    variant="secondary"
                     icon="finger-print"
-                    class="w-full"
                     x-on:click="verify()"
                     x-bind:disabled="loading"
                 >
                     <span x-show="!loading">{{ $label }}</span>
                     <span x-show="loading" x-cloak>{{ $loadingLabel }}</span>
-                </flux:button>
-                <p x-show="error" x-text="error" x-cloak
-                   class="text-sm text-center text-red-600 dark:text-red-400"></p>
+                </x-action-button>
+                <p x-show="error" x-text="error" x-cloak role="alert"
+                   class="text-center text-sm text-tier-merah"></p>
             </div>
 
-            <div class="relative my-6">
+            <div class="relative my-5">
                 <div class="absolute inset-0 flex items-center">
-                    <div class="w-full border-t border-zinc-200 dark:border-zinc-700"></div>
+                    <div class="w-full border-t border-line"></div>
                 </div>
-                <div class="relative flex justify-center text-xs uppercase">
-                    <span class="px-2 text-zinc-500 dark:text-zinc-400 bg-white dark:bg-zinc-900">
+                <div class="relative flex justify-center text-xs">
+                    <span class="bg-cream px-2 text-ink-muted">
                         {{ $separator }}
                     </span>
                 </div>

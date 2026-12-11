@@ -1,59 +1,62 @@
-<x-layouts::auth :title="__('Log in')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
+{{-- Halaman masuk, dengan gaya yang sama seperti layar registrasi (Figma 01). --}}
+<x-layouts::auth title="Masuk" :centered="false">
+    <x-auth-hero />
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+    <div class="relative -mt-3.5 flex flex-1 flex-col gap-4">
+        <h1 class="font-display text-[28px] leading-[34px] font-semibold text-ink">Senang ketemu lagi!</h1>
+        <p class="text-sm leading-[21px] text-ink-muted">Masuk untuk lanjut mencatat rasamu hari ini.</p>
+
+        <x-auth-session-status :status="session('status')" />
 
         <x-passkey-verify />
 
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
+        <form method="POST" action="{{ route('login.store') }}" class="flex flex-1 flex-col gap-3.5">
             @csrf
 
-            <!-- Email Address -->
-            <flux:input
+            <x-auth-input
                 name="email"
-                :label="__('Email address')"
+                label="Email"
                 :value="old('email')"
                 type="email"
                 required
                 autofocus
                 autocomplete="email"
-                placeholder="email@example.com"
+                placeholder="nama@mhs.kampus.ac.id"
             />
 
-            <!-- Password -->
-            <div class="relative">
-                <flux:input
-                    name="password"
-                    :label="__('Password')"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    :placeholder="__('Password')"
-                    viewable
-                />
+            <x-auth-input
+                name="password"
+                label="Kata sandi"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="Kata sandimu"
+                viewable
+            />
+
+            <div class="flex items-center justify-between gap-3">
+                {{-- Label setinggi 44 px sebagai area ketuk; kotaknya digeser agar sejajar dengan teks. --}}
+                <div data-large-checkbox class="[--color-accent-foreground:var(--color-white)] [--color-accent:var(--color-brand-500)] [&_[data-flux-checkbox]]:mt-2.25 [&_[data-flux-label]]:py-3">
+                    <flux:checkbox name="remember" label="Ingat aku" :checked="old('remember')" />
+                </div>
 
                 @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
-                        {{ __('Forgot your password?') }}
+                    <flux:link :href="route('password.request')" wire:navigate class="inline-flex min-h-11 items-center text-[13px] font-semibold">
+                        Lupa kata sandi?
                     </flux:link>
                 @endif
             </div>
 
-            <!-- Remember Me -->
-            <flux:checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" />
+            <div class="mt-auto flex flex-col items-center gap-2 pt-4">
+                <x-action-button type="submit" data-test="login-button">Masuk</x-action-button>
 
-            <div class="flex items-center justify-end">
-                <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
-                    {{ __('Log in') }}
-                </flux:button>
+                @if (Route::has('register'))
+                    <p class="text-[13px] font-semibold text-ink-muted">
+                        Belum punya akun?
+                        <flux:link :href="route('register')" wire:navigate class="inline-flex min-h-11 items-center">Daftar</flux:link>
+                    </p>
+                @endif
             </div>
         </form>
-
-        <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Don\'t have an account?') }}</span>
-            <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
-        </div>
     </div>
 </x-layouts::auth>

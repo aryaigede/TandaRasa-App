@@ -1,9 +1,14 @@
 @props([
     'title',
-    'description',
+    'description' => null,
 ])
 
-<div class="flex w-full flex-col text-center">
-    <flux:heading size="xl" level="1">{{ $title }}</flux:heading>
-    <flux:subheading>{{ $description }}</flux:subheading>
+{{-- Judul halaman auth tanpa latar atas (lupa sandi, atur ulang sandi, konfirmasi, kode 2FA). --}}
+<div class="flex w-full flex-col items-center gap-2 text-center">
+    <x-app-logo-icon class="mb-2 h-15 w-16" />
+    <h1 class="font-display text-2xl leading-8 font-semibold text-ink">{{ $title }}</h1>
+
+    @if ($description)
+        <p class="text-sm leading-5 text-ink-muted">{{ $description }}</p>
+    @endif
 </div>
