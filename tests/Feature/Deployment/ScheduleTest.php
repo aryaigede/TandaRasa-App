@@ -28,6 +28,14 @@ test('backup database dijadwalkan tiap hari pukul 02.00 WIB tanpa tumpang tindih
         ->and($events->first()->withoutOverlapping)->toBeTrue();
 });
 
+test('analisis yang gagal dicoba ulang tiap 15 menit tanpa tumpang tindih', function () {
+    $events = scheduledEvents('tandarasa:retry-analyses');
+
+    expect($events)->toHaveCount(1)
+        ->and($events->first()->expression)->toBe('*/15 * * * *')
+        ->and($events->first()->withoutOverlapping)->toBeTrue();
+});
+
 test('worker antrean lewat scheduler mati secara bawaan', function () {
     expect(config('deployment.queue_via_scheduler'))->toBeFalse()
         ->and(scheduledEvents('queue:work'))->toBeEmpty();

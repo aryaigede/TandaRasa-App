@@ -4,19 +4,25 @@ use App\Actions\SaveDailyEntry;
 use App\Enums\AnalysisStatus;
 use App\Enums\RiskSignal;
 use App\Enums\Tier;
+use App\Jobs\AnalyzeEntry;
 use App\Models\AnalysisResult;
 use App\Models\Entry;
 use App\Models\User;
+use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
 
 /*
  * Check-in harian (FR-06, FR-07, FR-08): satu entri per pengguna per tanggal Asia/Jakarta.
  * Menyimpan lagi di hari yang sama berarti mengedit entri itu, dan setiap perubahan isi
- * menandai analisisnya sebagai tertunda (FR-09, FR-11).
+ * menandai analisisnya sebagai tertunda lalu mengantrekan job analisis (FR-09, FR-11).
  */
 
 beforeEach(function () {
     $this->travelTo(now('Asia/Jakarta')->setDate(2026, 11, 27)->setTime(10, 0));
+
+    // Job analisis diantrekan, tidak dijalankan di sini (alurnya dites di tests/Feature/Analysis).
+    Queue::fake([AnalyzeEntry::class]);
 });
 
 function saveDailyEntry(User $user, int $moodScore, ?string $journal = null): Entry
@@ -238,4 +244,35 @@ test('validasi yang gagal saat mengedit tidak mengubah entri yang sudah ada', fu
 
     expect($entry->fresh()->mood_score)->toBe(2)
         ->and($entry->fresh()->journal)->toBe('Versi awal.');
+});
+
+test('entri yang disimpan mengantrekan analisis untuk isi terbarunya', function () {
+    $entry = saveDailyEntry(User::factory()->create(), 2, 'Tugas numpuk.');
+
+    Queue::assertPushedTimes(AnalyzeEntry::class, 1);
+    Queue::assertPushed(AnalyzeEntry::class, fn (AnalyzeEntry $job) => $job->entryId === $entry->id
+        && $job->version === $entry->updated_at?->toDateTimeString());
+});
+
+test('job analisis baru diantrekan setelah transaksi penyimpanan selesai', function () {
+    expect(class_implements(AnalyzeEntry::class))->toHaveKey(ShouldQueueAfterCommit::class);
+});
+
+test('setiap perubahan isi mengantrekan analisis lagi, penyimpanan tanpa perubahan tidak', function () {
+    $user = User::factory()->create();
+
+    saveDailyEntry($user, 2, 'Tugas numpuk.');
+    saveDailyEntry($user, 2, ' Tugas numpuk. ');
+    $this->travel(1)->minutes();
+    $edited = saveDailyEntry($user, 3, 'Tugas numpuk.');
+
+    Queue::assertPushedTimes(AnalyzeEntry::class, 2);
+    Queue::assertPushed(AnalyzeEntry::class, fn (AnalyzeEntry $job) => $job->version === '2026-11-27 10:01:00'
+        && $job->entryId === $edited->id);
+});
+
+test('validasi gagal tidak mengantrekan analisis', function () {
+    saveDailyEntryErrors(User::factory()->create(), 6);
+
+    Queue::assertNotPushed(AnalyzeEntry::class);
 });

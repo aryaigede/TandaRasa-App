@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\RiskSignal;
+use App\Support\ForbiddenTerms;
+
 /*
  * Teks tetap di config/tandarasa.php dilihat langsung oleh pengguna, jadi wajib suportif, tanpa
  * label diagnosis, dan tanpa saran medis (Aturan Wajib 1 dan 2, NFR-02, NFR-11, FR-17).
@@ -13,6 +16,8 @@ function fixedTexts(): array
     return [
         ...array_values(config('tandarasa.responses')),
         ...config('tandarasa.fallback_interventions'),
+        ...array_values(config('tandarasa.mood_rule.reasons')),
+        config('tandarasa.mood_rule.summary'),
     ];
 }
 
@@ -32,10 +37,27 @@ test('saran cadangan berisi satu sampai tiga saran singkat', function () {
     }
 });
 
-test('teks tetap bebas label diagnosis dan saran medis', function () {
-    $forbidden = '/\b(diagnosis|didiagnosis|depresi|gangguan|penyakit|klinis|obat|dosis|resep|psikiater)\b/iu';
+test('alasan dan ringkasan entri tanpa jurnal tersedia untuk setiap sinyal', function (RiskSignal $signal) {
+    $reason = config("tandarasa.mood_rule.reasons.{$signal->value}");
+    $summary = config('tandarasa.mood_rule.summary');
 
+    expect($reason)->toBeString()->not->toBeEmpty()
+        ->and(mb_strlen($reason))->toBeLessThanOrEqual(200)
+        ->and($summary)->toBeString()->not->toBeEmpty()
+        ->and(mb_strlen($summary))->toBeLessThanOrEqual(400);
+})->with(RiskSignal::cases());
+
+test('teks tetap bebas label diagnosis dan saran medis', function () {
     foreach (fixedTexts() as $text) {
-        expect(preg_match($forbidden, $text))->toBe(0, "Teks memuat istilah terlarang: {$text}");
+        expect(ForbiddenTerms::foundIn($text))->toBeFalse("Teks memuat istilah terlarang: {$text}");
     }
 });
+
+test('daftar istilah terlarang mengenali label diagnosis dan saran medis', function (string $text, bool $forbidden) {
+    expect(ForbiddenTerms::foundIn($text))->toBe($forbidden);
+})->with([
+    'label diagnosis' => ['Kamu mungkin Depresi.', true],
+    'saran obat' => ['Coba minum obat tidur.', true],
+    'kata yang hanya mirip' => ['Gangguannya kecil, terima kasih sudah menulis.', false],
+    'teks suportif' => ['Kamu tidak sendirian.', false],
+]);

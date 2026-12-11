@@ -1,0 +1,26 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Analisis AI per entri
+|--------------------------------------------------------------------------
+|
+| Dipakai App\Ai\Agents\EntryAnalyst dan perintah tandarasa:retry-analyses (docs/ai-contract.md).
+| Kunci API penyedia diatur di .env sesuai nama yang dipakai laravel/ai, mis. GEMINI_API_KEY,
+| dan tidak pernah dikirim ke browser.
+|
+*/
+
+return [
+
+    // Nama penyedia di config ai.providers (gemini, groq, openai, anthropic, ollama, ...).
+    'provider' => env('AI_PROVIDER', 'gemini'),
+
+    // Kosong berarti model bawaan penyedia dari laravel/ai.
+    'model' => env('AI_MODEL'),
+
+    // Batas total panggilan AI per isi entri, termasuk percobaan ulang terjadwal, supaya entri yang
+    // terus gagal tidak menghabiskan kuota penyedia. Satu putaran job = 3 percobaan.
+    'max_attempts' => (int) env('AI_MAX_ATTEMPTS', 12),
+
+];

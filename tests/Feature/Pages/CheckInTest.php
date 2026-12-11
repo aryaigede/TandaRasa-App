@@ -2,9 +2,11 @@
 
 use App\Actions\SaveDailyEntry;
 use App\Enums\AnalysisStatus;
+use App\Jobs\AnalyzeEntry;
 use App\Models\Entry;
 use App\Models\User;
 use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
@@ -15,6 +17,8 @@ use Livewire\Livewire;
 
 beforeEach(function () {
     $this->travelTo(now('Asia/Jakarta')->setDate(2026, 12, 11)->setTime(8, 12));
+    // Job analisis diantrekan, tidak dijalankan di sini (alurnya dites di tests/Feature/Analysis).
+    Queue::fake([AnalyzeEntry::class]);
 });
 
 function checkInPage(User $user): Testable
