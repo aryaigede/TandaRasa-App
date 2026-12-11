@@ -1,7 +1,5 @@
 {{--
     Navigasi utama (FR-19). Satu daftar untuk sidebar desktop dan navigasi bawah mobile.
-    Menu hanya tampil bila route-nya sudah terdaftar, jadi tiap halaman baru memunculkan menunya
-    sendiri cukup dengan mendaftarkan route bernama sama.
 --}}
 @props([
     'variant' => 'sidebar',
@@ -13,7 +11,7 @@
         ['route' => 'check-in', 'label' => 'Check-in', 'icon' => 'pencil-square'],
         ['route' => 'history', 'label' => 'Riwayat', 'icon' => 'calendar'],
         ['route' => 'support', 'label' => 'Dukungan', 'icon' => 'heart'],
-    ])->filter(fn (array $item): bool => Route::has($item['route']));
+    ]);
 @endphp
 
 @if ($variant === 'sidebar')
