@@ -229,17 +229,26 @@ test('entri hari ini bisa diubah dari halaman hasil', function () {
 
     $page->assertSeeText('Hasil hari ini')
         ->assertSeeText('Ubah entri')
-        ->assertSeeHtml('href="'.route('check-in').'"');
+        ->assertSeeHtml('href="'.route('check-in').'"')
+        ->assertSeeText('Kembali ke Beranda')
+        ->assertDontSeeText('Mood hari itu');
 });
 
-test('entri tanggal sebelumnya menampilkan tanggalnya dan tidak bisa diubah', function () {
+test('entri tanggal sebelumnya menampilkan mood, jurnal, dan kembali ke riwayat', function () {
     $user = User::factory()->create();
-    $entry = Entry::factory()->for($user)->create(['entry_date' => '2026-12-09']);
+    $entry = Entry::factory()->for($user)->withJournal('Main futsal sama anak kos, seru.')->create([
+        'entry_date' => '2026-12-09',
+        'mood_score' => 4,
+    ]);
     AnalysisResult::factory()->for($entry)->done()->create();
 
     $page = resultPage($user, $entry);
 
     $page->assertSeeText('Hasil 9 Desember')
+        ->assertSeeTextInOrder(['Mood hari itu', 'Cukup baik · 4', 'Jurnal', 'Main futsal sama anak kos, seru.'])
+        ->assertSeeText('Catatan hari sebelumnya tidak bisa diubah.')
         ->assertSeeText(Tier::Hijau->label())
-        ->assertDontSeeText('Ubah entri');
+        ->assertDontSeeText('Ubah entri')
+        ->assertSeeText('Kembali ke Riwayat')
+        ->assertSeeHtml('href="'.route('history').'"');
 });

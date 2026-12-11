@@ -60,6 +60,19 @@ new #[Title('Hasil entri')] class extends Component {
             || now()->getTimestamp() - $this->waitingSince >= self::WAIT_SECONDS;
     }
 
+    /**
+     * Entri hari ini kembali ke Beranda; entri tanggal sebelumnya dibuka dari Riwayat.
+     *
+     * @return array{route: string, label: string}
+     */
+    #[Computed]
+    public function back(): array
+    {
+        return $this->result->isEditable
+            ? ['route' => 'dashboard', 'label' => 'Kembali ke Beranda']
+            : ['route' => 'history', 'label' => 'Kembali ke Riwayat'];
+    }
+
     #[Computed]
     public function pageTitle(): string
     {
@@ -123,15 +136,39 @@ new #[Title('Hasil entri')] class extends Component {
 <div class="mx-auto flex w-full max-w-3xl flex-col gap-4" @unless ($this->isDone) wire:poll.3s @endunless>
     @php($result = $this->result)
 
-    <x-back-header :title="$this->pageTitle" :href="route('dashboard')" wire:navigate />
+    <x-back-header :title="$this->pageTitle" :href="route($this->back['route'])" wire:navigate />
+
+    @unless ($result->isEditable)
+        {{-- Detail entri tanggal sebelumnya (dibuka dari Riwayat): mood dan jurnal hari itu. --}}
+        <section aria-labelledby="mood-title" class="flex items-center gap-4 rounded-card bg-white p-4.5">
+            <x-mood-mascot :score="$result->moodScore" class="h-15 w-16 shrink-0" />
+            <div class="flex flex-col gap-0.5">
+                <h2 id="mood-title" class="font-sans text-xs font-bold text-ink-muted">Mood hari itu</h2>
+                <p class="font-display text-2xl leading-7.5 font-semibold text-ink"><x-mood-label :score="$result->moodScore" /> · {{ $result->moodScore }}</p>
+                <p class="text-xs leading-4.5 text-ink-muted">Catatan hari sebelumnya tidak bisa diubah.</p>
+            </div>
+        </section>
+
+        @if ($result->journal !== null)
+            <section aria-labelledby="journal-title" class="flex flex-col gap-2 rounded-card bg-white p-4.5">
+                <h2 id="journal-title" class="flex items-center gap-1.5 font-sans text-xs font-bold text-ink-muted">
+                    <flux:icon.pencil variant="micro" class="size-4" aria-hidden="true" />
+                    Jurnal
+                </h2>
+                <p class="text-base leading-6 break-words whitespace-pre-line text-ink">{{ $result->journal }}</p>
+            </section>
+        @endif
+    @endunless
 
     @unless ($this->isDone)
-        <div role="status" class="flex flex-col items-center gap-4 pt-10 text-center lg:pt-16">
-            <div class="flex size-45 items-center justify-center rounded-full bg-brand-50">
-                <div class="flex size-35 items-center justify-center rounded-full bg-white">
-                    <x-mood-mascot :score="$result->moodScore" class="h-19.5 w-21" />
+        <div role="status" @class(['flex flex-col items-center gap-4 text-center', 'pt-10 lg:pt-16' => $result->isEditable, 'pt-2' => ! $result->isEditable])>
+            @if ($result->isEditable)
+                <div class="flex size-45 items-center justify-center rounded-full bg-brand-50">
+                    <div class="flex size-35 items-center justify-center rounded-full bg-white">
+                        <x-mood-mascot :score="$result->moodScore" class="h-19.5 w-21" />
+                    </div>
                 </div>
-            </div>
+            @endif
 
             @if ($this->isDelayed)
                 <h2 class="font-display text-2xl leading-8 font-semibold text-ink">Analisis tertunda. Entrimu sudah tersimpan.</h2>
@@ -152,7 +189,7 @@ new #[Title('Hasil entri')] class extends Component {
 
         @if ($this->isDelayed)
             <div class="mt-2">
-                <x-action-button variant="secondary" :href="route('dashboard')" wire:navigate>Kembali ke Beranda</x-action-button>
+                <x-action-button variant="secondary" :href="route($this->back['route'])" wire:navigate>{{ $this->back['label'] }}</x-action-button>
             </div>
         @endif
     @else
@@ -193,7 +230,9 @@ new #[Title('Hasil entri')] class extends Component {
                     <x-tier-badge :tier="$result->tier" />
                     <h2 id="result-title" class="font-display text-2xl leading-7.5 font-semibold text-ink lg:text-3xl">{{ $this->headline }}</h2>
                 </div>
-                <x-mood-mascot :score="$result->moodScore" class="h-19.5 w-21 shrink-0 lg:h-22 lg:w-23.5" />
+                @if ($result->isEditable)
+                    <x-mood-mascot :score="$result->moodScore" class="h-19.5 w-21 shrink-0 lg:h-22 lg:w-23.5" />
+                @endif
             </div>
 
             <div class="grid gap-3 sm:grid-cols-2 sm:gap-6">
@@ -267,7 +306,7 @@ new #[Title('Hasil entri')] class extends Component {
                 </a>
             @endif
 
-            <x-action-button variant="secondary" :href="route('dashboard')" wire:navigate>Kembali ke Beranda</x-action-button>
+            <x-action-button variant="secondary" :href="route($this->back['route'])" wire:navigate>{{ $this->back['label'] }}</x-action-button>
         </div>
     @endunless
 </div>
