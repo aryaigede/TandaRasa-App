@@ -248,5 +248,6 @@ Di production, `migrate:fresh` dan perintah sejenis yang menghapus seluruh data 
 - Domain dan akun hosting final, serta siapa yang memegang aksesnya.
 - Akun email pengirim (`noreply@domain`).
 - Data resmi Pusat Dukungan dari kampus.
-- Penyedia AI dan kunci API-nya (job analisis AI belum ada). Saat job itu ditambahkan, worker antrean
-  di atas sudah siap menjalankannya.
+- Kunci API penyedia AI untuk server. Penyedia sudah disepakati (Gemini tingkat gratis,
+  `docs/ai-contract.md` bagian 6); isi `GEMINI_API_KEY` di `.env` server. Job analisis dijalankan worker
+  antrean di atas, dan retry-nya ikut scheduler.
