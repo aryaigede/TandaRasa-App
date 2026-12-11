@@ -20,6 +20,7 @@
     --color-cream: #fbf6ef;
     --color-cream-soft: #f6f0e8;
     --color-line: #eee4d8;
+    --color-line-strong: #cfc4d6;
 
     --color-ink: #3a2a45;
     --color-ink-muted: #74687c; /* Figma #86798f */
@@ -54,6 +55,7 @@
 
     --shadow-cta: 0 8px 10px rgb(237 128 64 / 0.28);
     --shadow-nav: 0 -4px 12px rgb(59 41 69 / 0.08);
+    --shadow-soft: 0 4px 12px rgb(59 41 69 / 0.06);
 
     --color-zinc-50: #fafafa;
     --color-zinc-100: #f5f5f5;

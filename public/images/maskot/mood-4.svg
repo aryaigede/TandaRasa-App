@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="120" height="112" viewBox="0 0 120 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Maskot Rasa">
+<path id="Vector" d="M62 8C90 6 112 26 113 58C114 88 94 106 62 106C30 106 7 90 7 60C6 32 32 10 62 8Z" fill="url(#paint0_linear_0_31)"/>
+<path id="Vector_2" d="M38 75C42.4183 75 46 72.7614 46 70C46 67.2386 42.4183 65 38 65C33.5817 65 30 67.2386 30 70C30 72.7614 33.5817 75 38 75Z" fill="#FF9FA0" fill-opacity="0.45"/>
+<path id="Vector_3" d="M82 75C86.4183 75 90 72.7614 90 70C90 67.2386 86.4183 65 82 65C77.5817 65 74 67.2386 74 70C74 72.7614 77.5817 75 82 75Z" fill="#FF9FA0" fill-opacity="0.45"/>
+<path id="Vector_4" d="M46 65C48.7614 65 51 62.7614 51 60C51 57.2386 48.7614 55 46 55C43.2386 55 41 57.2386 41 60C41 62.7614 43.2386 65 46 65Z" fill="#3A2A45"/>
+<path id="Vector_5" d="M74 65C76.7614 65 79 62.7614 79 60C79 57.2386 76.7614 55 74 55C71.2386 55 69 57.2386 69 60C69 62.7614 71.2386 65 74 65Z" fill="#3A2A45"/>
+<path id="Vector_6" d="M47.5 60.1C48.3837 60.1 49.1 59.3837 49.1 58.5C49.1 57.6163 48.3837 56.9 47.5 56.9C46.6163 56.9 45.9 57.6163 45.9 58.5C45.9 59.3837 46.6163 60.1 47.5 60.1Z" fill="white"/>
+<path id="Vector_7" d="M75.5 60.1C76.3837 60.1 77.1 59.3837 77.1 58.5C77.1 57.6163 76.3837 56.9 75.5 56.9C74.6163 56.9 73.9 57.6163 73.9 58.5C73.9 59.3837 74.6163 60.1 75.5 60.1Z" fill="white"/>
+<path id="Vector_8" d="M49 74C56.3333 78.6667 63.6667 78.6667 71 74" stroke-width="3.5" stroke-linecap="round" stroke="#3A2A45"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_31" x1="6.97207" y1="7.86268" x2="104.814" y2="113.607" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F6B98C"/>
+<stop offset="1" stop-color="#F39A57"/>
+</linearGradient>
+</defs>
+</svg>
