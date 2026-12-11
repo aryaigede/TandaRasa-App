@@ -88,7 +88,7 @@ test('entri akun lain di hari yang sama tidak ikut tampil', function () {
         ->assertDontSeeText('Catatan orang lain.');
 });
 
-test('menyimpan jurnal menyimpan isinya ke entri hari ini', function () {
+test('menyimpan jurnal menyimpan isinya ke entri hari ini lalu membuka halaman hasil', function () {
     $user = User::factory()->create();
 
     $page = checkInPage($user)
@@ -97,8 +97,8 @@ test('menyimpan jurnal menyimpan isinya ke entri hari ini', function () {
         ->set('journal', 'Tiga deadline numpuk minggu ini.')
         ->call('saveJournal');
 
-    $page->assertHasNoErrors()->assertSeeText('Ubah jurnal');
     $entry = $user->entries()->sole();
+    $page->assertHasNoErrors()->assertRedirect(route('entry-result', ['entryId' => $entry->id]));
     expect($entry->mood_score)->toBe(2)
         ->and($entry->journal)->toBe('Tiga deadline numpuk minggu ini.');
 });
@@ -130,6 +130,7 @@ test('jurnal lebih dari 2000 karakter ditolak dan isiannya tetap', function () {
         ->call('saveJournal');
 
     $page->assertHasErrors('journal')
+        ->assertNoRedirect()
         ->assertSeeText('Jurnalnya maksimal 2000 karakter.')
         ->assertSet('journal', $tooLong);
     expect($user->entries()->sole()->journal)->toBe('Jurnal lama.');

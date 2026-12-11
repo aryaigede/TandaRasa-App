@@ -3,7 +3,6 @@
 use App\Actions\GetTodayEntry;
 use App\Actions\SaveDailyEntry;
 use App\Models\Entry;
-use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
@@ -72,6 +71,9 @@ new #[Title('Check-in')] class extends Component {
         $this->step = $this->moodScore === null ? 'mood' : 'saved';
     }
 
+    /**
+     * Simpan jurnal lalu buka halaman hasil entri (FR-11, FR-12).
+     */
     public function saveJournal(): void
     {
         if ($this->moodScore === null) {
@@ -80,8 +82,10 @@ new #[Title('Check-in')] class extends Component {
             return;
         }
 
-        if ($this->save($this->moodScore, $this->journal) && $this->hasJournal) {
-            Flux::toast(variant: 'success', text: 'Jurnalmu tersimpan.');
+        $entry = $this->save($this->moodScore, $this->journal);
+
+        if ($entry !== null) {
+            $this->redirectRoute('entry-result', ['entryId' => $entry->id], navigate: true);
         }
     }
 
@@ -89,7 +93,7 @@ new #[Title('Check-in')] class extends Component {
      * Entri disimpan lewat Action. Error validasi diteruskan ke Livewire supaya tampil di @error;
      * kegagalan lain dilaporkan tanpa konteks tambahan (isi jurnal tidak pernah ikut ke log).
      */
-    private function save(int $score, ?string $journal): bool
+    private function save(int $score, ?string $journal): ?Entry
     {
         $this->resetErrorBag();
 
@@ -101,12 +105,12 @@ new #[Title('Check-in')] class extends Component {
             report($exception);
             $this->addError('save', 'Entrimu belum tersimpan. Coba lagi sebentar, ya.');
 
-            return false;
+            return null;
         }
 
         $this->showSaved($entry);
 
-        return true;
+        return $entry;
     }
 
     private function showSaved(Entry $entry): void
@@ -262,7 +266,7 @@ new #[Title('Check-in')] class extends Component {
         </div>
 
         <div class="mt-4">
-            <x-action-button wire:click="saveJournal">Simpan jurnal</x-action-button>
+            <x-action-button wire:click="saveJournal">Simpan &amp; lihat hasil</x-action-button>
         </div>
     @endif
 </div>

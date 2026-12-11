@@ -29,11 +29,22 @@
     --color-brand-500: #7a66da;
     --color-brand-700: #6851d5; /* teks menu aktif; Figma #7a66da */
 
+    --color-warm-100: #fde8d6;
     --color-warm-400: #f7a962;
     --color-warm-500: #ee8040;
 
     --color-hero-from: #9c8aec;
     --color-hero-to: #f6a469;
+
+    /* Gradasi kartu hasil per tier dan kartu indikasi keselamatan. */
+    --color-result-hijau-from: #e3f4ea;
+    --color-result-hijau-to: #fff1df;
+    --color-result-kuning-from: #fff4da;
+    --color-result-kuning-to: #fde3cf;
+    --color-result-merah-from: #ece6fb;
+    --color-result-merah-to: #fbe0dc;
+    --color-result-safety-from: #e4dcfb;
+    --color-result-safety-to: #fde3d6;
 
     --color-tier-hijau: #2f7857; /* Figma #3e9e73 */
     --color-tier-hijau-soft: #e0f3e8;
@@ -83,6 +94,23 @@
 /* Gradasi kartu utama beranda. */
 @utility bg-hero {
     background-image: linear-gradient(153deg, var(--color-hero-from) 0%, var(--color-hero-to) 71%);
+}
+
+/* Gradasi kartu hasil per tier dan kartu indikasi keselamatan. */
+@utility bg-result-hijau {
+    background-image: linear-gradient(130deg, var(--color-result-hijau-from) 0%, var(--color-result-hijau-to) 71%);
+}
+
+@utility bg-result-kuning {
+    background-image: linear-gradient(130deg, var(--color-result-kuning-from) 0%, var(--color-result-kuning-to) 71%);
+}
+
+@utility bg-result-merah {
+    background-image: linear-gradient(130deg, var(--color-result-merah-from) 0%, var(--color-result-merah-to) 71%);
+}
+
+@utility bg-result-safety {
+    background-image: linear-gradient(130deg, var(--color-result-safety-from) 0%, var(--color-result-safety-to) 71%);
 }
 
 @layer theme {

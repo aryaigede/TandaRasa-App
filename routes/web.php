@@ -7,6 +7,7 @@ Route::view('/', 'welcome')->name('home');
 Route::middleware(['auth'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
     Route::livewire('check-in', 'pages::check-in')->name('check-in');
+    Route::livewire('entries/{entryId}', 'pages::entry-result')->whereNumber('entryId')->name('entry-result');
 });
 
 require __DIR__.'/settings.php';
