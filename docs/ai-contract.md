@@ -166,7 +166,8 @@ Skenario 1–7 adalah tes unit `TierCalculator`. Skenario 7–11 adalah tes fitu
 Penyedia dan model diatur lewat `.env` (`AI_PROVIDER`, `AI_MODEL`) dan kuncinya, mis. `GEMINI_API_KEY`,
 hanya di `.env` server. Mengganti penyedia cukup mengubah env; kode dan tes tidak berubah.
 
-**Sementara: Gemini API tingkat gratis**, karena proyek ini tugas mata kuliah. Batasannya:
+**Sementara: Gemini API tingkat gratis**, karena proyek ini tugas mata kuliah. Disepakati Irfan dan Arya pada
+11 Desember 2026. Batasannya:
 
 - Data tingkat gratis Gemini dapat dipakai Google untuk meningkatkan produknya, dan tidak ada opsi menolak.
   Ini **belum memenuhi NFR-06** ("tidak dipakai untuk pelatihan model" bila tersedia). Selama memakai

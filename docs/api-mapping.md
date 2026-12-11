@@ -368,7 +368,8 @@ Akibat poin 4, keluaran AI di `docs/ai-contract.md` bagian 3 perlu ditambah satu
 bisa dilakukan < 15 menit). Saran hanya ditampilkan bila tier Kuning (FR-17). Field ini sudah masuk
 kontrak versi 1.1 bersama job analisis AI dan menunggu persetujuan Arya saat review PR.
 
-**Penyedia AI (sementara):** Gemini API tingkat gratis, diatur lewat `AI_PROVIDER`. FSD Tabel 2.9 menulis
+**Penyedia AI (sementara, disepakati 11 Desember 2026):** Gemini API tingkat gratis, diatur lewat
+`AI_PROVIDER`. FSD Tabel 2.9 menulis
 "[penyedia ditentukan tim]", dan NFR-06 mensyaratkan opsi "tidak dipakai untuk pelatihan model" diaktifkan
 bila tersedia; tingkat gratis Gemini belum memenuhinya, jadi hanya untuk data contoh. Rinciannya di
 `docs/ai-contract.md` bagian 6. Semua tes memakai respons AI palsu.
