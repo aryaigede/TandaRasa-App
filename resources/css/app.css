@@ -32,9 +32,14 @@
     --color-warm-100: #fde8d6;
     --color-warm-400: #f7a962;
     --color-warm-500: #ee8040;
+    --color-warm-700: #a5551a; /* angka poin persetujuan; Figma #c46a25 (3,3:1) digelapkan */
 
     --color-hero-from: #9c8aec;
     --color-hero-to: #f6a469;
+
+    /* Latar atas layar daftar dan masuk (Figma 01). */
+    --color-auth-hero-from: #d9cffa;
+    --color-auth-hero-to: #fcd9bc;
 
     /* Gradasi kartu hasil per tier dan kartu indikasi keselamatan. */
     --color-result-hijau-from: #e3f4ea;
@@ -102,6 +107,11 @@
     background-image: linear-gradient(153deg, var(--color-hero-from) 0%, var(--color-hero-to) 71%);
 }
 
+/* Gradasi latar atas layar daftar dan masuk. */
+@utility bg-auth-hero {
+    background-image: linear-gradient(139deg, var(--color-auth-hero-from) 0%, var(--color-auth-hero-to) 71%);
+}
+
 /* Gradasi kartu hasil per tier dan kartu indikasi keselamatan. */
 @utility bg-result-hijau {
     background-image: linear-gradient(130deg, var(--color-result-hijau-from) 0%, var(--color-result-hijau-to) 71%);
@@ -156,6 +166,22 @@
 
 [data-flux-label] {
     @apply  !mb-0 !leading-tight;
+}
+
+/*
+ * Checkbox besar gaya Figma 02 (persetujuan registrasi, "Ingat aku"): kotak 26 px dan label tebal.
+ * Warna centangnya mengikuti --color-accent dari elemen pembungkus.
+ */
+[data-large-checkbox] [data-flux-checkbox] {
+    @apply size-6.5;
+}
+
+[data-large-checkbox] [data-flux-checkbox-indicator] {
+    @apply size-6.5 rounded-lg border-[1.5px] border-line-strong;
+}
+
+[data-large-checkbox] [data-flux-label] {
+    @apply text-sm !leading-5 font-semibold text-ink;
 }
 
 input:focus[data-flux-control],

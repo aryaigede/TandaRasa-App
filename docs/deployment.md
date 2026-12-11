@@ -40,6 +40,7 @@ di-commit dan jangan dibagikan di grup.
 | `APP_DEBUG`                | `false` (wajib: `true` bisa membocorkan data dan konfigurasi) |
 | `APP_URL`                  | `https://domain-tandarasa` (harus `https`)                  |
 | `APP_KEY`                  | dibuat sekali dengan `php artisan key:generate`             |
+| `APP_LOCALE`               | `id` (teks dan pesan error berbahasa Indonesia)             |
 | `LOG_STACK` / `LOG_LEVEL`  | `daily` / `info`                                            |
 | `DB_CONNECTION`            | `mysql` (atau `mariadb` bila server MariaDB)                |
 | `DB_HOST`, `DB_PORT`       | dari panel, biasanya `localhost` dan `3306`                 |
