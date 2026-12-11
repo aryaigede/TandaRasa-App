@@ -188,7 +188,8 @@ test('tier merah menampilkan kontak konseling kampus dan hanya nomor terverifika
         ->assertSeeText('(000) 000-0002')
         ->assertSeeText('Data belum diverifikasi')
         ->assertDontSeeHtml('href="tel:0000000002"')
-        ->assertDontSeeText('Layanan darurat contoh');
+        ->assertDontSeeText('Layanan darurat contoh')
+        ->assertSeeHtml('href="'.route('support').'"');
 });
 
 test('tier merah tanpa kontak di tabel menampilkan tampilan kosong', function () {

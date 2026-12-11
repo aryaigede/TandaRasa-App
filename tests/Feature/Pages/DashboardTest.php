@@ -75,7 +75,20 @@ test('entri hari ini dengan jurnal dan hasil selesai menampilkan tier, alasan, d
         ->assertSeeText('Kondisi 7 hari terakhir')
         ->assertSeeText(Tier::Kuning->label())
         ->assertSeeText('Jurnalmu menyebut kurang tidur dan tugas numpuk.')
-        ->assertSeeText('Hasil ini indikasi awal, bukan diagnosis.');
+        ->assertSeeText('Hasil ini indikasi awal, bukan diagnosis.')
+        ->assertDontSeeText('Buka Pusat Dukungan');
+});
+
+test('kondisi terakhir yang butuh dukungan menautkan ke Pusat Dukungan', function () {
+    $user = User::factory()->create();
+    $entry = Entry::factory()->for($user)->today()->withJournal()->create(['mood_score' => 1]);
+    AnalysisResult::factory()->for($entry)->done(RiskSignal::Tinggi, Tier::Merah)->create();
+
+    $page = dashboardPage($user);
+
+    $page->assertSeeText(Tier::Merah->label())
+        ->assertSeeText('Buka Pusat Dukungan')
+        ->assertSeeHtml('href="'.route('support').'"');
 });
 
 test('analisis yang belum selesai ditampilkan sebagai tertunda', function () {
