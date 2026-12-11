@@ -49,7 +49,7 @@ test('hapus akun ikut menghapus entri, hasil analisis, dan data persetujuan', fu
     $otherEntry = Entry::factory()->for($other)->withJournal('Catatan orang lain.')->create();
     AnalysisResult::factory()->for($otherEntry)->done()->create();
 
-    deleteOwnAccount($user)->assertHasNoErrors()->assertRedirect('/');
+    deleteOwnAccount($user)->assertHasNoErrors()->assertRedirect(route('account-deleted'));
 
     // Persetujuan dan preferensi pengingat ada di baris users, jadi ikut hilang bersama baris itu.
     $this->assertDatabaseMissing('users', ['id' => $user->id]);
@@ -92,7 +92,9 @@ test('sandi salah tidak menghapus akun maupun datanya', function () {
     deviceSession($user->id, 'hp-pengguna');
     Password::broker()->createToken($user);
 
-    deleteOwnAccount($user, 'sandi-salah')->assertHasErrors('password');
+    deleteOwnAccount($user, 'sandi-salah')
+        ->assertHasErrors('password')
+        ->assertSeeText('Kata sandinya belum cocok. Coba lagi, ya.');
 
     expect($user->fresh())->not->toBeNull()
         ->and($entry->fresh())->not->toBeNull()

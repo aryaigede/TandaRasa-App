@@ -19,8 +19,8 @@
         </div>
         <flux:menu.separator />
         <flux:menu.radio.group>
-            <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
-                Pengaturan
+            <flux:menu.item :href="route('profile')" icon="user" wire:navigate data-test="menu-profile">
+                Profil
             </flux:menu.item>
             <form method="POST" action="{{ route('logout') }}" class="w-full">
                 @csrf

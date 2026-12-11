@@ -89,7 +89,7 @@ test('user can delete their account', function () {
 
     $response
         ->assertHasNoErrors()
-        ->assertRedirect('/');
+        ->assertRedirect(route('account-deleted'));
 
     expect($user->fresh())->toBeNull();
     expect(auth()->check())->toBeFalse();

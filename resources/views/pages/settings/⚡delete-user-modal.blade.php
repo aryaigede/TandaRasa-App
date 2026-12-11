@@ -5,6 +5,10 @@ use App\Livewire\Actions\Logout;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
+/*
+ * Konfirmasi hapus akun (FR-05, PB14, Figma X3). Dipakai halaman Profil dan halaman pengaturan.
+ * Kata sandi tetap diminta supaya akun tidak terhapus oleh orang lain yang memegang perangkat.
+ */
 new class extends Component {
     use PasswordValidationRules;
 
@@ -15,36 +19,55 @@ new class extends Component {
      */
     public function deleteUser(Logout $logout): void
     {
-        $this->validate([
-            'password' => $this->currentPasswordRules(),
-        ]);
+        $this->validate(
+            ['password' => $this->currentPasswordRules()],
+            [
+                'password.required' => 'Isi kata sandimu dulu, ya.',
+                'password.current_password' => 'Kata sandinya belum cocok. Coba lagi, ya.',
+            ],
+        );
 
         tap(Auth::user(), $logout(...))->delete();
 
-        $this->redirect('/', navigate: true);
+        $this->redirectRoute('account-deleted', navigate: true);
     }
 }; ?>
 
-<flux:modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" focusable class="max-w-lg">
-    <form method="POST" wire:submit="deleteUser" class="space-y-6">
-        <div>
-            <flux:heading size="lg">{{ __('Are you sure you want to delete your account?') }}</flux:heading>
-
-            <flux:subheading>
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
-            </flux:subheading>
+<flux:modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" :closable="false" focusable class="w-full max-w-md">
+    <form method="POST" wire:submit="deleteUser" class="flex flex-col gap-5">
+        <div class="flex flex-col items-center gap-3 pt-2 text-center">
+            <x-mood-mascot :score="3" class="h-16 w-17.5" />
+            <flux:heading size="lg" class="font-display text-2xl! leading-8! text-ink!">Yakin mau hapus akun dan semua datamu?</flux:heading>
+            <p class="text-sm leading-5 text-ink-muted">Ini nggak bisa dibatalkan. Yang akan dihapus:</p>
         </div>
 
-        <flux:input wire:model="password" :label="__('Password')" type="password" viewable />
+        <ul class="flex flex-col gap-2.5 rounded-button bg-cream-soft p-4">
+            @foreach (['Semua mood check-in', 'Semua jurnal', 'Semua hasil analisis dan riwayat tier', 'Akun dan data persetujuan'] as $item)
+                <li class="flex items-center gap-2.5 text-sm font-semibold text-ink">
+                    <flux:icon.trash variant="micro" class="size-4 shrink-0 text-tier-merah" aria-hidden="true" />
+                    {{ $item }}
+                </li>
+            @endforeach
+        </ul>
 
-        <div class="flex justify-end space-x-2 rtl:space-x-reverse">
-            <flux:modal.close>
-                <flux:button variant="filled">{{ __('Cancel') }}</flux:button>
-            </flux:modal.close>
+        <flux:input
+            wire:model="password"
+            label="Kata sandi"
+            description="Masukkan kata sandimu untuk memastikan ini benar-benar kamu."
+            type="password"
+            autocomplete="current-password"
+            input:class="h-11!"
+            viewable
+        />
 
-            <flux:button variant="danger" type="submit" data-test="confirm-delete-user-button">
-                {{ __('Delete account') }}
+        <div class="flex flex-col gap-3">
+            <flux:button variant="danger" type="submit" class="h-12! w-full bg-tier-merah! hover:bg-tier-merah/90!" data-test="confirm-delete-user-button">
+                Ya, hapus permanen
             </flux:button>
+
+            <flux:modal.close>
+                <flux:button class="h-12! w-full">Batal</flux:button>
+            </flux:modal.close>
         </div>
     </form>
 </flux:modal>
