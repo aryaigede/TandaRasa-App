@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\AnalysisStatus;
+use App\Jobs\AnalyzeEntry;
 use App\Models\Entry;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +58,10 @@ class SaveDailyEntry
 
             if ($contentChanged || $entry->analysis()->doesntExist()) {
                 $this->markAnalysisPending($entry);
+
+                // Diantrekan setelah transaksi selesai (ShouldQueueAfterCommit), jadi worker selalu
+                // membaca isi entri yang sudah tersimpan.
+                AnalyzeEntry::dispatch($entry);
             }
 
             return $entry->load('analysis');
@@ -75,9 +80,7 @@ class SaveDailyEntry
 
     /**
      * Hasil analisis lama tidak lagi sesuai isi entri, jadi dikosongkan dan ditandai tertunda
-     * (FR-09, FR-11). `entry_updated_at` dipakai job analisis untuk menolak hasil yang basi.
-     *
-     * Job AnalyzeEntry dikirim ke antrean dari sini setelah job itu dibuat (task service AI).
+     * (FR-09, FR-11). `entry_updated_at` dipakai job AnalyzeEntry untuk menolak hasil yang basi.
      */
     private function markAnalysisPending(Entry $entry): void
     {

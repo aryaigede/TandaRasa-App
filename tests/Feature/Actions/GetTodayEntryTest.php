@@ -3,9 +3,11 @@
 use App\Actions\GetTodayEntry;
 use App\Actions\SaveDailyEntry;
 use App\Enums\AnalysisStatus;
+use App\Jobs\AnalyzeEntry;
 use App\Models\AnalysisResult;
 use App\Models\Entry;
 use App\Models\User;
+use Illuminate\Support\Facades\Queue;
 
 /*
  * Isi awal halaman check-in dan penanda "sudah check-in hari ini" (FR-06, FR-07).
@@ -14,6 +16,8 @@ use App\Models\User;
 
 beforeEach(function () {
     $this->travelTo(now('Asia/Jakarta')->setDate(2026, 11, 27)->setTime(10, 0));
+    // Job analisis diantrekan, tidak dijalankan di sini (alurnya dites di tests/Feature/Analysis).
+    Queue::fake([AnalyzeEntry::class]);
 });
 
 test('mengembalikan null bila belum check-in hari ini', function () {

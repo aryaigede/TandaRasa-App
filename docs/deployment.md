@@ -9,8 +9,8 @@ Komponen yang harus jalan di server:
 | Komponen            | Fungsi                                                         | Cara jalan di shared hosting                       |
 | ------------------- | -------------------------------------------------------------- | -------------------------------------------------- |
 | Web                 | Halaman aplikasi (Livewire)                                    | Document root diarahkan ke folder `public/`        |
-| Scheduler           | Pengingat check-in tiap menit, backup harian 02.00 WIB         | Cron tiap menit: `php artisan schedule:run`        |
-| Queue worker        | Mengirim email pengingat (nanti juga analisis AI dan retry)   | Lewat scheduler: `QUEUE_WORK_VIA_SCHEDULER=true`  |
+| Scheduler           | Pengingat check-in tiap menit, retry analisis AI tiap 15 menit, backup harian 02.00 WIB | Cron tiap menit: `php artisan schedule:run` |
+| Queue worker        | Mengirim email pengingat dan menjalankan analisis AI          | Lewat scheduler: `QUEUE_WORK_VIA_SCHEDULER=true`  |
 | Database            | MySQL/MariaDB, juga dipakai untuk sesi, cache, dan antrean     | Dibuat lewat panel hosting                         |
 | Email               | Pengingat check-in dan reset sandi                             | SMTP email domain dari panel hosting               |
 
@@ -57,6 +57,8 @@ di-commit dan jangan dibagikan di grup.
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | sama dengan akun pengirim, dan `"${APP_NAME}"`   |
 | `TRUSTED_PROXIES`          | kosongkan, kecuali memakai proxy seperti Cloudflare (bagian 5) |
 | `BACKUP_KEEP_DAYS`         | `14` (berapa hari backup disimpan di server)                |
+| `AI_PROVIDER`, `AI_MODEL`  | `gemini` dan kosong (model bawaan), lihat `docs/ai-contract.md` bagian 6 |
+| `GEMINI_API_KEY`           | kunci dari Google AI Studio; hanya di `.env` server, jangan di-commit |
 
 Biarkan variabel Redis, Memcached, dan AWS seperti bawaan; TandaRasa tidak memakainya.
 
@@ -247,5 +249,6 @@ Di production, `migrate:fresh` dan perintah sejenis yang menghapus seluruh data 
 - Domain dan akun hosting final, serta siapa yang memegang aksesnya.
 - Akun email pengirim (`noreply@domain`).
 - Data resmi Pusat Dukungan dari kampus.
-- Penyedia AI dan kunci API-nya (job analisis AI belum ada). Saat job itu ditambahkan, worker antrean
-  di atas sudah siap menjalankannya.
+- Kunci API penyedia AI untuk server. Penyedia sudah disepakati (Gemini tingkat gratis,
+  `docs/ai-contract.md` bagian 6); isi `GEMINI_API_KEY` di `.env` server. Job analisis dijalankan worker
+  antrean di atas, dan retry-nya ikut scheduler.

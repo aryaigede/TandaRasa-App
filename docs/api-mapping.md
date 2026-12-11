@@ -365,9 +365,11 @@ sederhana yang tetap memenuhi requirement terkait.
 
 Akibat poin 4, keluaran AI di `docs/ai-contract.md` bagian 3 perlu ditambah satu field:
 `"suggestions": ["string, maks. 150 karakter"]` (1–3 item, tanpa saran medis atau obat, tiap saran
-bisa dilakukan < 15 menit). Saran hanya ditampilkan bila tier Kuning (FR-17). Perubahan kontrak
-dilakukan di PR terpisah setelah disetujui Arya.
+bisa dilakukan < 15 menit). Saran hanya ditampilkan bila tier Kuning (FR-17). Field ini sudah masuk
+kontrak versi 1.1 bersama job analisis AI dan menunggu persetujuan Arya saat review PR.
 
-**Masih terbuka:** penyedia AI. FSD Tabel 2.9 menulis "[penyedia ditentukan tim]", dan NFR-06
-mensyaratkan penyedia dipilih setelah memeriksa kebijakan datanya, dengan opsi "tidak dipakai untuk
-pelatihan model" diaktifkan bila tersedia. Sampai diputuskan, semua tes memakai respons AI palsu.
+**Penyedia AI (sementara, disepakati 11 Desember 2026):** Gemini API tingkat gratis, diatur lewat
+`AI_PROVIDER`. FSD Tabel 2.9 menulis
+"[penyedia ditentukan tim]", dan NFR-06 mensyaratkan opsi "tidak dipakai untuk pelatihan model" diaktifkan
+bila tersedia; tingkat gratis Gemini belum memenuhinya, jadi hanya untuk data contoh. Rinciannya di
+`docs/ai-contract.md` bagian 6. Semua tes memakai respons AI palsu.

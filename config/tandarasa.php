@@ -39,4 +39,18 @@ return [
         'Tulis 3 hal paling penting untuk besok, lalu biarkan sisanya dulu.',
     ],
 
+    /*
+     * Hasil untuk entri tanpa jurnal (FR-09, FR-12): entri ini tidak dikirim ke AI, sinyalnya dari
+     * skor mood (1 = tinggi, 2 = sedang, 3–5 = rendah). `reasons` maksimal 200 karakter per sinyal,
+     * `summary` maksimal 400 karakter.
+     */
+    'mood_rule' => [
+        'reasons' => [
+            'tinggi' => 'Kamu memilih skor mood 1, tanda hari ini terasa sangat berat untukmu.',
+            'sedang' => 'Kamu memilih skor mood 2, tanda hari ini terasa cukup berat untukmu.',
+            'rendah' => 'Skor mood yang kamu pilih menunjukkan kondisimu cukup baik.',
+        ],
+        'summary' => 'Hasil ini hanya dari skor mood karena entri ini tanpa jurnal. Kalau mau, tulis beberapa kalimat jurnal supaya gambarannya lebih lengkap.',
+    ],
+
 ];

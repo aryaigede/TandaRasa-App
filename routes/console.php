@@ -11,6 +11,9 @@ Artisan::command('inspire', function () {
 // Pengingat check-in (FR-22): dicocokkan dengan reminder_time tiap menit, zona Asia/Jakarta.
 Schedule::command('tandarasa:send-reminders')->everyMinute()->withoutOverlapping();
 
+// Coba ulang analisis AI yang gagal dalam 24 jam terakhir (FR-11, docs/ai-contract.md bagian 3).
+Schedule::command('tandarasa:retry-analyses')->everyFifteenMinutes()->withoutOverlapping();
+
 // Backup database harian (NFR09), di jam sepi.
 Schedule::command('tandarasa:backup-database')->dailyAt('02:00')->timezone('Asia/Jakarta')->withoutOverlapping();
 
