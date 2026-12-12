@@ -482,11 +482,13 @@ test('penyedia, model, dan batas percobaan AI dibaca dari env', function () {
     expect(analysisConfigWithEnv(['AI_PROVIDER' => 'groq', 'AI_MODEL' => 'model-lain', 'AI_MAX_ATTEMPTS' => '6']))
         ->toBe(['provider' => 'groq', 'model' => 'model-lain', 'max_attempts' => 6])
         ->and(analysisConfigWithEnv(['AI_PROVIDER' => null, 'AI_MODEL' => null, 'AI_MAX_ATTEMPTS' => null]))
-        ->toBe(['provider' => 'gemini', 'model' => null, 'max_attempts' => 12]);
+        ->toBe(['provider' => 'gemini', 'model' => 'gemini-3.1-flash-lite', 'max_attempts' => 12]);
 });
 
-test('AI_MODEL kosong seperti di .env.example berarti model bawaan penyedia', function () {
-    expect(analysisConfigWithEnv(['AI_MODEL' => ''])['model'])->toBeNull();
+test('AI_MODEL kosong berarti model tingkat gratis untuk Gemini dan model bawaan laravel/ai untuk penyedia lain', function () {
+    expect(analysisConfigWithEnv(['AI_PROVIDER' => 'gemini', 'AI_MODEL' => ''])['model'])->toBe('gemini-3.1-flash-lite')
+        ->and(analysisConfigWithEnv(['AI_PROVIDER' => 'groq', 'AI_MODEL' => ''])['model'])->toBeNull()
+        ->and(analysisConfigWithEnv(['AI_PROVIDER' => 'gemini', 'AI_MODEL' => 'gemini-3.5-flash'])['model'])->toBe('gemini-3.5-flash');
 });
 
 test('model kosong memakai model bawaan penyedia', function () {

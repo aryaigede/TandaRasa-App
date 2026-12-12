@@ -57,7 +57,7 @@ di-commit dan jangan dibagikan di grup.
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | sama dengan akun pengirim, dan `"${APP_NAME}"`   |
 | `TRUSTED_PROXIES`          | kosongkan, kecuali memakai proxy seperti Cloudflare (bagian 5) |
 | `BACKUP_KEEP_DAYS`         | `14` (berapa hari backup disimpan di server)                |
-| `AI_PROVIDER`, `AI_MODEL`  | `gemini` dan kosong (model bawaan), lihat `docs/ai-contract.md` bagian 6 |
+| `AI_PROVIDER`, `AI_MODEL`  | `gemini` dan kosong (otomatis `gemini-3.1-flash-lite`), lihat `docs/ai-contract.md` bagian 6 |
 | `GEMINI_API_KEY`           | kunci dari Google AI Studio; hanya di `.env` server, jangan di-commit |
 
 Biarkan variabel Redis, Memcached, dan AWS seperti bawaan; TandaRasa tidak memakainya.
