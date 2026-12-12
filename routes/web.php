@@ -17,3 +17,7 @@ Route::middleware(['auth'])->group(function () {
 Route::view('account-deleted', 'pages.account-deleted')->name('account-deleted');
 
 require __DIR__.'/settings.php';
+
+// Alamat yang tidak dikenal tetap lewat grup web (sesi), supaya halaman 404 tahu pengguna sudah masuk
+// dan menawarkan tombol kembali ke Beranda.
+Route::fallback(fn () => abort(404));
