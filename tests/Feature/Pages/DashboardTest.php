@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AnalysisStatus;
 use App\Enums\RiskSignal;
 use App\Enums\Tier;
 use App\Models\AnalysisResult;
@@ -91,13 +92,55 @@ test('kondisi terakhir yang butuh dukungan menautkan ke Pusat Dukungan', functio
         ->assertSeeHtml('href="'.route('support').'"');
 });
 
-test('analisis yang belum selesai ditampilkan sebagai tertunda', function () {
+test('analisis yang sedang berjalan ditampilkan sebagai sedang dibaca dan dipantau', function () {
     $user = User::factory()->create();
-    Entry::factory()->for($user)->today()->withJournal()->create();
+    $entry = Entry::factory()->for($user)->today()->withJournal()->create();
+    AnalysisResult::factory()->for($entry)->create();
 
     $page = dashboardPage($user);
 
-    $page->assertSeeText('Analisis tertunda. Entrimu sudah tersimpan.');
+    $page->assertSeeText('Sedang membaca entrimu…')
+        ->assertDontSeeText('Analisis tertunda. Entrimu sudah tersimpan.')
+        ->assertSeeHtml('wire:poll.3s');
+});
+
+test('analisis yang lewat 10 detik dinyatakan tertunda dan tetap dipantau', function () {
+    $user = User::factory()->create();
+    $entry = Entry::factory()->for($user)->today()->withJournal()->create();
+    AnalysisResult::factory()->for($entry)->create();
+    $page = dashboardPage($user);
+
+    $this->travel(11)->seconds();
+    $page->call('$refresh');
+
+    $page->assertSeeText('Analisis tertunda. Entrimu sudah tersimpan.')
+        ->assertDontSeeText('Sedang membaca entrimu…')
+        ->assertSeeHtml('wire:poll.3s');
+});
+
+test('analisis yang gagal langsung dinyatakan tertunda', function () {
+    $user = User::factory()->create();
+    $entry = Entry::factory()->for($user)->today()->withJournal()->create();
+    AnalysisResult::factory()->for($entry)->failed()->create();
+
+    $page = dashboardPage($user);
+
+    $page->assertSeeText('Analisis tertunda. Entrimu sudah tersimpan.')
+        ->assertDontSeeText('Sedang membaca entrimu…');
+});
+
+test('hasil yang selesai menggantikan status tunggu dan polling berhenti', function () {
+    $user = User::factory()->create();
+    $entry = Entry::factory()->for($user)->today()->withJournal()->create();
+    $analysis = AnalysisResult::factory()->for($entry)->create();
+    $page = dashboardPage($user)->assertSeeText('Sedang membaca entrimu…');
+
+    $analysis->update(['status' => AnalysisStatus::Done, 'risk_signal' => RiskSignal::Sedang, 'tier' => Tier::Kuning]);
+    $page->call('$refresh');
+
+    $page->assertSeeText(Tier::Kuning->label())
+        ->assertDontSeeText('Sedang membaca entrimu…')
+        ->assertDontSeeHtml('wire:poll');
 });
 
 test('entri terakhir dari kemarin membuat kartu utama kembali mengajak check-in', function () {

@@ -116,6 +116,8 @@ new #[Title('Kata sandi & keamanan')] class extends Component {
      */
     public function confirmDelete(int $passkeyId): void
     {
+        $this->resetErrorBag();
+
         $passkey = auth()->user()->passkeys()->findOrFail($passkeyId);
 
         $this->deletingPasskeyId = $passkey->id;
@@ -128,6 +130,8 @@ new #[Title('Kata sandi & keamanan')] class extends Component {
      */
     public function deletePasskey(DeletePasskey $deletePasskey): void
     {
+        $this->resetErrorBag();
+
         if (! $this->deletingPasskeyId) {
             return;
         }
@@ -156,6 +160,8 @@ new #[Title('Kata sandi & keamanan')] class extends Component {
     #[On('two-factor-enabled')]
     public function onTwoFactorEnabled(): void
     {
+        $this->resetErrorBag();
+
         $this->twoFactorEnabled = true;
     }
 
@@ -164,6 +170,8 @@ new #[Title('Kata sandi & keamanan')] class extends Component {
      */
     public function disable(DisableTwoFactorAuthentication $disableTwoFactorAuthentication): void
     {
+        $this->resetErrorBag();
+
         $disableTwoFactorAuthentication(auth()->user());
 
         $this->twoFactorEnabled = false;

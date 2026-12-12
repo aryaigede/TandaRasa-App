@@ -184,6 +184,34 @@
     @apply text-sm !leading-5 font-semibold text-ink;
 }
 
+/*
+ * Target sentuh minimal 44 px (pedoman frontend). Tombol mata kata sandi bawaan Flux hanya 32 px
+ * dan kotak kode OTP 32 × 40 px. Aturan ini di luar @layer sehingga mengalahkan kelas utilitas Flux.
+ */
+[x-data="fluxInputViewable"] {
+    @apply size-11;
+}
+
+[data-flux-input]:has([x-data="fluxInputViewable"]) input {
+    /* Ruang untuk tombol mata 44 px supaya teks tidak tertutup. */
+    @apply pe-13!;
+}
+
+[data-flux-otp] {
+    @apply gap-1.5!;
+}
+
+/* Flux memasang w-8! di layer utilities; important di dalam layer mengalahkan yang di luar layer. */
+@layer utilities {
+    [data-flux-otp] [data-flux-input] {
+        @apply w-11!;
+    }
+}
+
+[data-flux-otp] input {
+    @apply h-12!;
+}
+
 input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {

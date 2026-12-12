@@ -32,6 +32,7 @@
                 <flux:profile
                     :initials="auth()->user()->initials()"
                     icon-trailing="chevron-down"
+                    class="min-h-11"
                 />
 
                 <flux:menu>

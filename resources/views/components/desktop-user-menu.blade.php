@@ -4,6 +4,7 @@
         :initials="auth()->user()->initials()"
         icon:trailing="chevrons-up-down"
         data-test="sidebar-menu-button"
+        class="min-h-11"
     />
 
     <flux:menu>

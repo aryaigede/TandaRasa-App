@@ -152,7 +152,7 @@
 
                     <p class="text-[13px] font-semibold text-ink-muted">
                         Sudah punya akun?
-                        <flux:link :href="route('login')" wire:navigate class="inline-flex min-h-11 items-center">Masuk</flux:link>
+                        <flux:link :href="route('login')" wire:navigate class="inline-flex min-h-11 min-w-11 items-center justify-center">Masuk</flux:link>
                     </p>
                 </div>
             </div>
