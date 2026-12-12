@@ -53,7 +53,7 @@
                 @if (Route::has('register'))
                     <p class="text-[13px] font-semibold text-ink-muted">
                         Belum punya akun?
-                        <flux:link :href="route('register')" wire:navigate class="inline-flex min-h-11 items-center">Daftar</flux:link>
+                        <flux:link :href="route('register')" wire:navigate class="inline-flex min-h-11 min-w-11 items-center justify-center">Daftar</flux:link>
                     </p>
                 @endif
             </div>
