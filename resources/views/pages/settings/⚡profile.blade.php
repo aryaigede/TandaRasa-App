@@ -4,11 +4,13 @@ use App\Concerns\ProfileValidationRules;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Title('Profile settings')] class extends Component {
+/*
+ * Ubah nama dan email (PB11, FR-05), dibuka dari halaman Profil. Hapus akun ada di halaman Profil.
+ */
+new #[Title('Nama dan email')] class extends Component {
     use ProfileValidationRules;
 
     public string $name = '';
@@ -34,7 +36,9 @@ new #[Title('Profile settings')] class extends Component {
             $this->email = Str::lower($this->email);
         }
 
-        $validated = $this->validate($this->profileRules($user->id));
+        $validated = $this->validate($this->profileRules($user->id), [
+            'email.unique' => 'Email ini sudah dipakai akun lain. Pakai email lain, ya.',
+        ]);
 
         $user->fill($validated);
 
@@ -44,41 +48,19 @@ new #[Title('Profile settings')] class extends Component {
 
         $user->save();
 
-        Flux::toast(variant: 'success', text: __('Profile updated.'));
-    }
-
-    #[Computed]
-    public function showDeleteUser(): bool
-    {
-        return true;
+        Flux::toast(variant: 'success', text: 'Nama dan email tersimpan.');
     }
 }; ?>
 
-<section class="w-full">
-    @include('partials.settings-heading')
+<x-pages::settings.layout
+    title="Nama dan email"
+    description="Nama panggilan dipakai untuk menyapamu. Email dipakai untuk masuk dan menerima pengingat check-in."
+>
+    <form wire:submit="updateProfileInformation" class="flex flex-col gap-4.5">
+        <x-auth-input wire:model="name" label="Nama panggilan" type="text" required autocomplete="nickname" />
 
-    <flux:heading level="2" class="sr-only">{{ __('Profile settings') }}</flux:heading>
+        <x-auth-input wire:model="email" label="Email" type="email" required autocomplete="email" />
 
-    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
-        <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
-            <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
-
-            <div>
-                <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />
-            </div>
-
-            <div class="flex items-center gap-4">
-                <div class="flex items-center justify-end">
-                    <flux:button variant="primary" type="submit" class="w-full" data-test="update-profile-button">
-                        {{ __('Save') }}
-                    </flux:button>
-                </div>
-
-            </div>
-        </form>
-
-        @if ($this->showDeleteUser)
-            <livewire:pages::settings.delete-user-form />
-        @endif
-    </x-pages::settings.layout>
-</section>
+        <x-action-button type="submit" class="mt-2" data-test="update-profile-button">Simpan</x-action-button>
+    </form>
+</x-pages::settings.layout>

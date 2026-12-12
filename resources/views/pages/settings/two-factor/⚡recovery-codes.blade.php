@@ -4,6 +4,9 @@ use Laravel\Fortify\Actions\GenerateNewRecoveryCodes;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
+/*
+ * Kode pemulihan verifikasi dua langkah (PB11). Kode hanya dimuat saat diminta.
+ */
 new class extends Component {
     #[Locked]
     public array $recoveryCodes = [];
@@ -37,7 +40,7 @@ new class extends Component {
             try {
                 $this->recoveryCodes = json_decode(decrypt($user->two_factor_recovery_codes), true);
             } catch (Exception) {
-                $this->addError('recoveryCodes', 'Failed to load recovery codes');
+                $this->addError('recoveryCodes', 'Kode pemulihan belum bisa dimuat. Coba lagi, ya.');
 
                 $this->recoveryCodes = [];
             }
@@ -45,93 +48,71 @@ new class extends Component {
     }
 }; ?>
 
-<div
-    class="py-6 space-y-6 border shadow-sm rounded-xl border-zinc-200 dark:border-white/10"
+<section
+    aria-labelledby="recovery-codes-title"
+    class="flex flex-col gap-4 rounded-card bg-white p-5"
     wire:cloak
     x-data="{ showRecoveryCodes: false }"
 >
-    <div class="px-6 space-y-2">
+    <div class="flex flex-col gap-1">
         <div class="flex items-center gap-2">
-            <flux:icon.lock-closed variant="outline" class="size-4"/>
-            <flux:heading size="lg" level="3">{{ __('2FA recovery codes') }}</flux:heading>
+            <flux:icon.lock-closed class="size-5 text-ink" aria-hidden="true" />
+            <h3 id="recovery-codes-title" class="text-base font-bold text-ink">Kode pemulihan</h3>
         </div>
-        <flux:text variant="subtle">
-            {{ __('Recovery codes let you regain access if you lose your 2FA device. Store them in a secure password manager.') }}
-        </flux:text>
+        <p class="text-sm leading-5 text-ink-muted">
+            Kalau HP-mu hilang, kamu tetap bisa masuk pakai salah satu kode ini. Simpan di tempat aman, misalnya pengelola kata sandi.
+        </p>
     </div>
 
-    <div class="px-6">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <flux:button
-                x-show="!showRecoveryCodes"
-                icon="eye"
-                icon:variant="outline"
-                variant="primary"
-                wire:click="viewRecoveryCodes"
-                @click="showRecoveryCodes = true;"
-                aria-expanded="false"
-                aria-controls="recovery-codes-section"
-            >
-                {{ __('View recovery codes') }}
-            </flux:button>
-
-            <flux:button
-                x-show="showRecoveryCodes"
-                icon="eye-slash"
-                icon:variant="outline"
-                variant="primary"
-                @click="showRecoveryCodes = false"
-                aria-expanded="true"
-                aria-controls="recovery-codes-section"
-            >
-                {{ __('Hide recovery codes') }}
-            </flux:button>
-
-            @if (filled($recoveryCodes))
-                <flux:button
-                    x-show="showRecoveryCodes"
-                    icon="arrow-path"
-                    variant="filled"
-                    wire:click="regenerateRecoveryCodes"
-                >
-                    {{ __('Regenerate codes') }}
-                </flux:button>
-            @endif
-        </div>
-
-        <div
-            x-show="showRecoveryCodes"
-            x-transition
-            id="recovery-codes-section"
-            class="relative overflow-hidden"
-            x-bind:aria-hidden="!showRecoveryCodes"
+    <div class="flex flex-col gap-3">
+        <x-action-button
+            variant="secondary"
+            x-show="! showRecoveryCodes"
+            wire:click="viewRecoveryCodes"
+            x-on:click="showRecoveryCodes = true"
+            aria-expanded="false"
+            aria-controls="recovery-codes-section"
         >
-            <div class="mt-3 space-y-3">
-                @error('recoveryCodes')
-                    <flux:callout variant="danger" icon="x-circle" heading="{{$message}}"/>
-                @enderror
+            Lihat kode pemulihan
+        </x-action-button>
 
-                @if (filled($recoveryCodes))
-                    <div
-                        class="grid gap-1 p-4 font-mono text-sm rounded-lg bg-zinc-100 dark:bg-white/5"
-                        role="list"
-                        aria-label="{{ __('Recovery codes') }}"
-                    >
-                        @foreach($recoveryCodes as $code)
-                            <div
-                                role="listitem"
-                                class="select-text"
-                                wire:loading.class="opacity-50 animate-pulse"
-                            >
-                                {{ $code }}
-                            </div>
-                        @endforeach
-                    </div>
-                    <flux:text variant="subtle" class="text-xs">
-                        {{ __('Each recovery code can be used once to access your account and will be removed after use. If you need more, click Regenerate codes above.') }}
-                    </flux:text>
-                @endif
-            </div>
-        </div>
+        <x-action-button
+            variant="secondary"
+            x-show="showRecoveryCodes"
+            x-on:click="showRecoveryCodes = false"
+            aria-expanded="true"
+            aria-controls="recovery-codes-section"
+        >
+            Sembunyikan kode
+        </x-action-button>
     </div>
-</div>
+
+    <div
+        x-show="showRecoveryCodes"
+        x-transition
+        id="recovery-codes-section"
+        class="flex flex-col gap-3"
+        x-bind:aria-hidden="! showRecoveryCodes"
+    >
+        @error('recoveryCodes')
+            <p role="alert" class="rounded-item bg-tier-merah-soft p-3 text-sm font-semibold text-tier-merah">{{ $message }}</p>
+        @enderror
+
+        @if (filled($recoveryCodes))
+            <ul
+                aria-label="Kode pemulihan"
+                class="grid grid-cols-1 gap-1.5 rounded-item bg-cream-soft p-4 font-mono text-sm font-semibold text-ink sm:grid-cols-2"
+            >
+                @foreach ($recoveryCodes as $code)
+                    <li wire:key="recovery-code-{{ $loop->index }}" class="select-text" wire:loading.class="animate-pulse opacity-50">{{ $code }}</li>
+                @endforeach
+            </ul>
+
+            <p class="text-xs leading-4.5 text-ink-muted">
+                Setiap kode hanya bisa dipakai sekali. Kalau butuh kode lagi, buat kode baru; kode lama tidak berlaku lagi.
+            </p>
+
+            <x-action-button variant="secondary" wire:click="regenerateRecoveryCodes">Buat kode baru</x-action-button>
+        @endif
+    </div>
+</section>
