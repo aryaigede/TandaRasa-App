@@ -11,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -19,6 +20,18 @@ use Livewire\Component;
  * terbaru, dan grafik mood 7 hari. Semua data dari GetDashboardSummary dan GetMoodChart.
  */
 new #[Title('Beranda')] class extends Component {
+    /** Lama menunggu sebelum "Sedang membaca entrimu…" berganti menjadi "Analisis tertunda" (FR-11). */
+    private const int WAIT_SECONDS = 10;
+
+    /** Saat halaman mulai menunggu hasil, dalam detik Unix. */
+    #[Locked]
+    public int $waitingSince;
+
+    public function mount(): void
+    {
+        $this->waitingSince = now()->getTimestamp();
+    }
+
     #[Computed]
     public function summary(): DashboardSummary
     {
@@ -52,6 +65,16 @@ new #[Title('Beranda')] class extends Component {
         $latest = $this->summary->latest;
 
         return $latest?->status === AnalysisStatus::Done && $latest->tier !== null;
+    }
+
+    /**
+     * Analisis entri terbaru gagal, atau belum selesai setelah ±10 detik menunggu (docs/api-mapping.md bagian 3).
+     */
+    #[Computed]
+    public function isLatestDelayed(): bool
+    {
+        return $this->summary->latest?->status === AnalysisStatus::Failed
+            || now()->getTimestamp() - $this->waitingSince >= self::WAIT_SECONDS;
     }
 
     /**
@@ -136,7 +159,8 @@ new #[Title('Beranda')] class extends Component {
     }
 }; ?>
 
-<div class="mx-auto flex w-full max-w-5xl flex-col gap-4">
+{{-- Dipantau tiap 3 detik selama hasil entri terbaru belum selesai, lalu berhenti. --}}
+<div class="mx-auto flex w-full max-w-5xl flex-col gap-4" @if ($this->summary->latest !== null && ! $this->isLatestDone) wire:poll.3s @endif>
     @php
         $summary = $this->summary;
         $latest = $summary->latest;
@@ -213,9 +237,14 @@ new #[Title('Beranda')] class extends Component {
 
                         <x-not-diagnosis />
                     @else
-                        <p class="flex items-start gap-2 text-sm leading-5.5 text-ink">
-                            <flux:icon.clock variant="mini" class="mt-0.5 size-4 shrink-0 text-ink-muted" />
-                            <span>Analisis tertunda. Entrimu sudah tersimpan.</span>
+                        <p role="status" class="flex items-start gap-2 text-sm leading-5.5 text-ink">
+                            @if ($this->isLatestDelayed)
+                                <flux:icon.clock variant="mini" class="mt-0.5 size-4 shrink-0 text-ink-muted" />
+                                <span>Analisis tertunda. Entrimu sudah tersimpan.</span>
+                            @else
+                                <flux:icon.loading variant="mini" class="mt-0.5 size-4 shrink-0 text-ink-muted" />
+                                <span>Sedang membaca entrimu…</span>
+                            @endif
                         </p>
                     @endif
                 @endif

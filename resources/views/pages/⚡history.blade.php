@@ -2,20 +2,35 @@
 
 use App\Actions\GetEntryHistory;
 use App\Data\HistoryItem;
+use App\Enums\AnalysisStatus;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 /*
  * Riwayat entri (PB06, FR-13). Semua entri milik pengguna, dari yang terbaru, 10 per halaman.
- * Detail tiap entri dibuka di halaman hasil (GetEntryResult).
+ * Detail tiap entri dibuka di halaman hasil (GetEntryResult). Status analisis mengikuti tabel di
+ * docs/api-mapping.md bagian 2, dipendekkan untuk baris daftar.
  */
 new #[Title('Riwayat')] class extends Component {
     use WithPagination;
+
+    /** Lama menunggu sebelum entri yang belum selesai dinyatakan tertunda (FR-11). */
+    private const int WAIT_SECONDS = 10;
+
+    /** Waktu halaman dibuka (detik Unix), dasar hitungan ±10 detik. */
+    #[Locked]
+    public int $waitingSince;
+
+    public function mount(): void
+    {
+        $this->waitingSince = now()->getTimestamp();
+    }
 
     /**
      * @return LengthAwarePaginator<int, HistoryItem>
@@ -37,9 +52,30 @@ new #[Title('Riwayat')] class extends Component {
         return collect($this->history->items())
             ->groupBy(fn (HistoryItem $item): string => $item->entryDate->locale('id')->translatedFormat('F Y'));
     }
+
+    /**
+     * Ada entri di halaman ini yang masih dianalisis, jadi riwayat perlu dipantau.
+     */
+    #[Computed]
+    public function hasWaitingItems(): bool
+    {
+        return collect($this->history->items())->contains(
+            fn (HistoryItem $item): bool => in_array($item->status, [AnalysisStatus::Pending, AnalysisStatus::Processing], true),
+        );
+    }
+
+    /**
+     * Sudah lewat ±10 detik sejak halaman dibuka.
+     */
+    #[Computed]
+    public function isWaitTooLong(): bool
+    {
+        return now()->getTimestamp() - $this->waitingSince >= self::WAIT_SECONDS;
+    }
 }; ?>
 
-<div class="mx-auto flex w-full max-w-3xl flex-col gap-4">
+{{-- Dipantau tiap 3 detik hanya selama ada entri yang masih dianalisis di halaman ini. --}}
+<div class="mx-auto flex w-full max-w-3xl flex-col gap-4" @if ($this->hasWaitingItems) wire:poll.3s @endif>
     <header class="flex flex-col gap-1.5">
         <h1 class="font-display text-3xl font-semibold text-ink">Riwayat</h1>
         <p class="text-sm leading-5 text-ink-muted">Semua catatanmu, dari yang terbaru.</p>
@@ -85,15 +121,20 @@ new #[Title('Riwayat')] class extends Component {
                                         @else
                                             <span class="text-xs leading-4.5 text-ink-muted">Tanpa jurnal</span>
                                         @endif
-                                        @if ($item->tier !== null)
+                                        @if ($item->status === AnalysisStatus::Done && $item->tier !== null)
                                             <span class="flex items-center gap-1 pt-0.5 text-xs font-semibold text-ink">
                                                 <x-tier-icon :tier="$item->tier" class="size-4" />
                                                 {{ $item->tier->label() }}
                                             </span>
+                                        @elseif (in_array($item->status, [AnalysisStatus::Pending, AnalysisStatus::Processing], true) && ! $this->isWaitTooLong)
+                                            <span class="flex items-center gap-1 pt-0.5 text-xs font-semibold text-ink-muted">
+                                                <flux:icon.loading variant="micro" class="size-4 shrink-0" aria-hidden="true" />
+                                                Sedang dibaca…
+                                            </span>
                                         @else
                                             <span class="flex items-center gap-1 pt-0.5 text-xs font-semibold text-ink-muted">
                                                 <flux:icon.clock variant="micro" class="size-4 shrink-0" aria-hidden="true" />
-                                                Hasil belum ada
+                                                Analisis tertunda
                                             </span>
                                         @endif
                                     </span>
