@@ -92,8 +92,8 @@ dua sumber kebenaran.
 
 ### 1.4 `support_contacts` (Pusat Dukungan, FR-18, FR-19, FR-24)
 
-Kontak **tidak boleh dikarang**. Seeder awal hanya berisi placeholder yang jelas ditandai, sampai tim
-mendapat data dari sumber resmi kampus.
+Kontak **tidak boleh dikarang**. `SupportContactSeeder` berisi kontak dari halaman resmi, masing-masing
+dengan `source` dan `verified_at`. Kolom yang tidak tercantum di sumber (mis. jam layanan) dibiarkan null.
 
 | Kolom         | Tipe                | Keterangan                                       |
 | ------------- | ------------------- | ------------------------------------------------ |

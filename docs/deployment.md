@@ -96,8 +96,9 @@ php artisan db:seed --class=SupportContactSeeder --force
 ```
 
 Jangan jalankan `php artisan db:seed` tanpa `--class`: seeder utama membuat akun uji
-`test@example.com` dan butuh dependensi pengembangan. Kontak Pusat Dukungan masih placeholder; ganti
-dengan data dari sumber resmi kampus begitu tersedia, jangan dikarang.
+`test@example.com` dan butuh dependensi pengembangan. `SupportContactSeeder` mengisi kontak Pusat Dukungan
+dari halaman resmi (Helpdesk DITMAWA UNAIR dan layanan 119 Kemenkes) dan menghapus placeholder lama.
+Bila kontak berubah, perbarui seeder beserta sumber dan tanggal ceknya, jangan dikarang.
 
 ### 3.4 Build aset (CSS dan JavaScript)
 
@@ -248,7 +249,8 @@ Di production, `migrate:fresh` dan perintah sejenis yang menghapus seluruh data 
 
 - Domain dan akun hosting final, serta siapa yang memegang aksesnya.
 - Akun email pengirim (`noreply@domain`).
-- Data resmi Pusat Dukungan dari kampus.
+- Jam layanan Helpdesk DITMAWA, dan apakah Help Center Airlangga Peduli (layanan konseling UNAIR) ikut
+  ditambahkan ke Pusat Dukungan.
 - Kunci API penyedia AI untuk server. Penyedia sudah disepakati (Gemini tingkat gratis,
   `docs/ai-contract.md` bagian 6); isi `GEMINI_API_KEY` di `.env` server. Job analisis dijalankan worker
   antrean di atas, dan retry-nya ikut scheduler.
