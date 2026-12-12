@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 /*
- * Konfirmasi hapus akun (FR-05, PB14, Figma X3). Dipakai halaman Profil dan halaman pengaturan.
+ * Konfirmasi hapus akun (FR-05, PB14, Figma X3), dibuka dari halaman Profil.
  * Kata sandi tetap diminta supaya akun tidak terhapus oleh orang lain yang memegang perangkat.
  */
 new class extends Component {

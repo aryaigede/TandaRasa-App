@@ -1,3 +1,7 @@
+{{--
+    Tambah passkey di halaman Kata sandi & keamanan (PB11). Pesan error dari browser diganti
+    kalimat yang ramah karena isinya teknis dan berbahasa Inggris.
+--}}
 @assets
 @vite('resources/js/passkeys.js')
 @endassets
@@ -31,7 +35,7 @@
                 { pattern: /Windows/, name: 'Windows' },
             ].find(({ pattern }) => pattern.test(ua))?.name;
 
-            return [browser, os].filter(Boolean).join(' on ') || '';
+            return [browser, os].filter(Boolean).join(' di ') || '';
         },
         init() {
             this.name = this.getDefaultPasskeyName();
@@ -52,7 +56,7 @@
                 await $wire.loadPasskeys();
             } catch (e) {
                 if (e.constructor?.name !== 'UserCancelledError') {
-                    this.error = e.message;
+                    this.error = 'Passkey belum berhasil didaftarkan. Coba lagi, ya.';
                 }
             } finally {
                 this.loading = false;
@@ -66,50 +70,37 @@
     }"
 >
     <template x-if="!supported">
-        <flux:text>{{ __('Passkeys are not supported in this browser.') }}</flux:text>
+        <p class="rounded-item bg-white p-4 text-sm leading-5 text-ink-muted">
+            Browser ini belum mendukung passkey. Kamu tetap bisa masuk dengan email dan kata sandi.
+        </p>
     </template>
 
     <template x-if="supported && !showForm">
-        <div>
-            <flux:button
-                variant="primary"
-                icon="plus"
-                x-on:click="showForm = true"
-            >
-                {{ __('Add passkey') }}
-            </flux:button>
-        </div>
+        <x-action-button variant="secondary" icon="plus" x-on:click="showForm = true">Tambah passkey</x-action-button>
     </template>
 
     <template x-if="supported && showForm">
-        <div class="space-y-4 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4">
-            <flux:input
-                label="{{ __('Passkey name') }}"
-                x-model="name"
-                placeholder="{{ __('e.g., MacBook Pro, iPhone') }}"
-                x-on:keydown.enter.prevent="register()"
-                x-ref="passkeyNameInput"
-                x-init="$nextTick(() => $refs.passkeyNameInput?.focus())"
-            />
-            <flux:text class="!mt-1">{{ __('Give this passkey a name to help you identify it later.') }}</flux:text>
+        <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-1.5">
+                <x-auth-input
+                    label="Nama passkey"
+                    x-model="name"
+                    placeholder="Misalnya HP pribadi"
+                    x-on:keydown.enter.prevent="register()"
+                    x-ref="passkeyNameInput"
+                    x-init="$nextTick(() => $refs.passkeyNameInput?.focus())"
+                />
+                <p class="text-xs leading-4.5 text-ink-muted">Beri nama supaya mudah dikenali nanti.</p>
+            </div>
 
-            <p x-show="error" x-text="error" x-cloak class="text-sm text-red-600 dark:text-red-400"></p>
+            <p x-show="error" x-text="error" x-cloak role="alert" class="text-sm font-semibold text-tier-merah"></p>
 
-            <div class="flex gap-2">
-                <flux:button
-                    variant="primary"
-                    x-on:click="register()"
-                    x-bind:disabled="loading || !name.trim()"
-                >
-                    <span x-show="!loading">{{ __('Register passkey') }}</span>
-                    <span x-show="loading" x-cloak>{{ __('Registering...') }}</span>
-                </flux:button>
-                <flux:button
-                    variant="ghost"
-                    x-on:click="cancel()"
-                >
-                    {{ __('Cancel') }}
-                </flux:button>
+            <div class="flex flex-col gap-3">
+                <x-action-button x-on:click="register()" x-bind:disabled="loading || ! name.trim()">
+                    <span x-show="! loading">Daftarkan passkey</span>
+                    <span x-show="loading" x-cloak>Mendaftarkan…</span>
+                </x-action-button>
+                <x-action-button variant="secondary" x-on:click="cancel()">Batal</x-action-button>
             </div>
         </div>
     </template>

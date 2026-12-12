@@ -2,14 +2,14 @@
 
 use Illuminate\Support\Facades\Route;
 
+/*
+ * Pengaturan akun dibuka dari halaman Profil (PB11). Halaman tampilan bawaan starter kit dihapus
+ * karena aplikasi selalu memakai mode terang.
+ */
 Route::middleware(['auth'])->group(function () {
-    Route::redirect('settings', 'settings/profile');
+    Route::redirect('settings', '/profile');
 
     Route::livewire('settings/profile', 'pages::settings.profile')->name('profile.edit');
-});
-
-Route::middleware(['auth'])->group(function () {
-    Route::livewire('settings/appearance', 'pages::settings.appearance')->name('appearance.edit');
 
     Route::livewire('settings/security', 'pages::settings.security')
         ->middleware([
