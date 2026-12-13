@@ -201,8 +201,11 @@ new #[Title('Kata sandi & keamanan')] class extends Component {
                 required
                 autocomplete="new-password"
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
+                aria-describedby="password-requirements"
                 viewable
             />
+
+            <x-password-requirements />
             <x-auth-input
                 wire:model="password_confirmation"
                 label="Ulangi kata sandi baru"
@@ -210,6 +213,7 @@ new #[Title('Kata sandi & keamanan')] class extends Component {
                 required
                 autocomplete="new-password"
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
+                aria-describedby="password-requirements"
                 viewable
             />
 

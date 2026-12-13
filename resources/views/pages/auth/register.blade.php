@@ -38,6 +38,7 @@
         x-data="{
             step: 1,
             filled: false,
+            passwordMet: false,
             agreed: false,
             syncFilled() {
                 this.filled = [...this.$refs.profile.querySelectorAll('input')].every((field) => field.value.trim() !== '');
@@ -59,6 +60,13 @@
                     return;
                 }
 
+                // Syarat kata sandi dicek di sini dulu supaya tidak baru ketahuan setelah persetujuan dikirim.
+                if (! this.passwordMet) {
+                    this.$refs.profile.querySelector('input[name=password]').focus();
+
+                    return;
+                }
+
                 this.step = 2;
                 this.focusWhenShown(this.$refs.back);
             },
@@ -77,6 +85,7 @@
             },
         }"
         x-on:submit="if (step === 1) { $event.preventDefault(); next(); }"
+        x-on:password-requirements="passwordMet = $event.detail.met"
     >
         @csrf
 
@@ -125,8 +134,11 @@
                         autocomplete="new-password"
                         placeholder="Buat kata sandi"
                         :passwordrules="$passwordRules"
+                        aria-describedby="password-requirements"
                         viewable
                     />
+
+                    <x-password-requirements />
 
                     <x-auth-input
                         name="password_confirmation"
@@ -136,6 +148,7 @@
                         autocomplete="new-password"
                         placeholder="Ketik ulang kata sandi"
                         :passwordrules="$passwordRules"
+                        aria-describedby="password-requirements"
                         viewable
                     />
 
@@ -146,7 +159,7 @@
                 </div>
 
                 <div class="mt-auto flex flex-col items-center gap-2 pt-4">
-                    <x-action-button type="button" x-on:click="next()" x-bind:disabled="! filled" data-test="register-next-button">
+                    <x-action-button type="button" x-on:click="next()" x-bind:disabled="! filled || ! passwordMet" data-test="register-next-button">
                         Lanjut
                     </x-action-button>
 
