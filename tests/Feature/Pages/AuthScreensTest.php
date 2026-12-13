@@ -4,6 +4,8 @@ use App\Enums\RegistrationConsent;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Testing\TestResponse;
+use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Features;
 
 /*
@@ -125,4 +127,55 @@ test('halaman awal mengarahkan pengguna yang sudah masuk ke Beranda', function (
         ->assertSeeText('Buka Beranda')
         ->assertSee('href="'.route('dashboard').'"', escape: false)
         ->assertDontSee('href="'.route('register').'"', escape: false);
+});
+
+/**
+ * Membuka form yang membuat kata sandi baru: daftar, atur ulang kata sandi, atau ubah kata sandi di Pengaturan.
+ */
+function openNewPasswordForm(string $form): TestResponse
+{
+    return match ($form) {
+        'daftar' => tap(test(), fn ($test) => $test->skipUnlessFortifyHas(Features::registration()))
+            ->get(route('register')),
+        'atur ulang' => tap(test(), fn ($test) => $test->skipUnlessFortifyHas(Features::resetPasswords()))
+            ->get(route('password.reset', ['token' => 'token-contoh', 'email' => 'raka@example.com'])),
+        'pengaturan' => test()->actingAs(User::factory()->create())
+            ->withSession(['auth.password_confirmed_at' => time()])
+            ->get(route('security.edit')),
+    };
+}
+
+test('syarat kata sandi tampil sebelum dikirim, sesuai aturan bawaan', function (string $form) {
+    $response = openNewPasswordForm($form);
+
+    $response->assertOk()
+        ->assertSeeText('Kata sandimu perlu:')
+        ->assertSeeText('Minimal 8 karakter')
+        ->assertSeeText('Kedua kata sandi sudah sama')
+        ->assertSee('aria-describedby="password-requirements"', escape: false)
+        ->assertDontSeeText('Ada simbol')
+        ->assertDontSeeText('belum pernah bocor');
+})->with(['daftar', 'atur ulang', 'pengaturan']);
+
+test('syarat kata sandi ikut aturan ketat yang dipakai server production', function (string $form) {
+    Password::defaults(fn (): Password => Password::min(12)->mixedCase()->letters()->numbers()->symbols()->uncompromised());
+
+    openNewPasswordForm($form)
+        ->assertOk()
+        ->assertSeeText('Minimal 12 karakter')
+        ->assertSeeText('Ada huruf besar dan huruf kecil')
+        ->assertSeeText('Ada angka')
+        ->assertSeeText('Ada simbol, misalnya ! atau #')
+        ->assertSeeText('Kami juga memastikan kata sandi ini belum pernah bocor di internet.');
+})->with(['daftar', 'atur ulang', 'pengaturan']);
+
+test('syarat huruf tampil tanpa syarat huruf besar bila server hanya meminta huruf', function () {
+    Password::defaults(fn (): Password => Password::min(10)->letters());
+
+    openNewPasswordForm('daftar')
+        ->assertOk()
+        ->assertSeeText('Minimal 10 karakter')
+        ->assertSeeText('Ada huruf')
+        ->assertDontSeeText('huruf besar')
+        ->assertDontSeeText('Ada angka');
 });

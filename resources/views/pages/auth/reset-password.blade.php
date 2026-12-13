@@ -28,8 +28,11 @@
                 autocomplete="new-password"
                 placeholder="Buat kata sandi"
                 :passwordrules="$passwordRules"
+                aria-describedby="password-requirements"
                 viewable
             />
+
+            <x-password-requirements />
 
             <x-auth-input
                 name="password_confirmation"
@@ -39,6 +42,7 @@
                 autocomplete="new-password"
                 placeholder="Ketik ulang kata sandi"
                 :passwordrules="$passwordRules"
+                aria-describedby="password-requirements"
                 viewable
             />
 
