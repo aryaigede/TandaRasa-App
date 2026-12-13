@@ -1,6 +1,7 @@
 {{--
     Satu kontak layanan dari tabel support_contacts (FR-18, FR-19, FR-24). Isinya hanya dari tabel.
     Kontak yang belum diverifikasi diberi label dan nomornya tidak dijadikan tautan telepon.
+    Sumber dan tanggal cek tetap tersimpan di tabel, tetapi tidak ditampilkan ke pengguna.
 --}}
 @props(['contact'])
 
@@ -48,11 +49,7 @@
         @endif
     @endif
 
-    @if ($isVerified)
-        <p class="text-xs leading-4.5 text-ink-muted">
-            Sumber: {{ $contact->source }} · dicek {{ $contact->verified_at->locale('id')->translatedFormat('j F Y') }}
-        </p>
-    @else
+    @if (! $isVerified)
         <p class="flex items-center gap-1.5 text-xs font-bold text-tier-kuning">
             <flux:icon.exclamation-triangle variant="micro" class="size-4 shrink-0" />
             Data belum diverifikasi

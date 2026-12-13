@@ -33,7 +33,7 @@ test('pengguna baru bisa membuka Pusat Dukungan kapan saja', function () {
         ->assertSeeText('TandaRasa tidak mengirim jurnal atau hasilmu ke konselor.');
 });
 
-test('kontak terverifikasi bisa langsung dihubungi dan menampilkan sumbernya', function () {
+test('kontak terverifikasi bisa langsung dihubungi tanpa menampilkan sumbernya', function () {
     SupportContact::factory()->create([
         'name' => 'Konseling kampus contoh',
         'phone' => '(000) 000-0001',
@@ -49,7 +49,7 @@ test('kontak terverifikasi bisa langsung dihubungi dan menampilkan sumbernya', f
         ->assertSeeText('Senin–Jumat 08.00–15.00')
         ->assertSeeHtml('href="tel:0000000001"')
         ->assertSeeHtml('href="https://example.org/konseling"')
-        ->assertSeeText('Sumber: Situs resmi kampus · dicek 1 November 2026')
+        ->assertDontSeeText('Situs resmi kampus')
         ->assertDontSeeText('Data belum diverifikasi');
 });
 
