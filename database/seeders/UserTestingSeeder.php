@@ -11,6 +11,7 @@ use App\Models\AnalysisResult;
 use App\Models\Entry;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Config;
 
 /**
@@ -74,8 +75,8 @@ class UserTestingSeeder extends Seeder
                 'journal' => $day['journal'],
             ]);
             $entry->user_id = $user->id;
-            $entry->created_at = $date->copy()->setTime(21, 0);
-            $entry->updated_at = $date->copy()->setTime(21, 0);
+            $entry->created_at = Carbon::instance($date->setTime(21, 0));
+            $entry->updated_at = Carbon::instance($date->setTime(21, 0));
             $entry->save();
 
             $fromAi = $day['journal'] !== null;
